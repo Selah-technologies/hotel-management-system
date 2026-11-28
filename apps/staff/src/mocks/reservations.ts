@@ -1,0 +1,31 @@
+import type { Reservation, ReservationRoom } from "../types/reservations";
+
+// SAMPLE DATA ONLY. Not the hotel's real guests, codes or rooms.
+// Dates are relative to today so a demo always shows arrivals and departures for today.
+// Uses the browser's clock; the hotel's time zone is TO BE CONFIRMED WITH HOTEL.
+
+function daysFromToday(offset: number): string {
+  const date = new Date();
+  date.setDate(date.getDate() + offset);
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
+const room = (roomNumber: string, inDays: number, outDays: number): ReservationRoom => ({
+  room: { roomNumber },
+  checkInDate: daysFromToday(inDays),
+  checkOutDate: daysFromToday(outDays),
+});
+
+export const SAMPLE_RESERVATIONS: Reservation[] = [
+  { id: "res-1", code: "SAMP0001", status: "CONFIRMED", adults: 2, children: 0, guest: { fullName: "Sample guest 1" }, rooms: [room("101", 0, 2)] },
+  { id: "res-2", code: "SAMP0002", status: "CHECKED_IN", adults: 1, children: 0, guest: { fullName: "Sample guest 2" }, rooms: [room("102", -2, 0)] },
+  { id: "res-3", code: "SAMP0003", status: "CHECKED_IN", adults: 2, children: 1, guest: { fullName: "Sample guest 3" }, rooms: [room("202", -1, 2)] },
+  { id: "res-4", code: "SAMP0004", status: "CONFIRMED", adults: 1, children: 0, guest: { fullName: "Sample guest 4" }, rooms: [room("201", 1, 4)] },
+  { id: "res-5", code: "SAMP0005", status: "PENDING", adults: 2, children: 0, guest: { fullName: "Sample guest 5" }, rooms: [room("203", 5, 7)] },
+  { id: "res-6", code: "SAMP0006", status: "CHECKED_OUT", adults: 1, children: 0, guest: { fullName: "Sample guest 6" }, rooms: [room("103", -4, -1)] },
+  { id: "res-7", code: "SAMP0007", status: "CANCELLED", adults: 2, children: 0, guest: { fullName: "Sample guest 7" }, rooms: [room("204", 2, 3)] },
+  { id: "res-8", code: "SAMP0008", status: "NO_SHOW", adults: 1, children: 0, guest: { fullName: "Sample guest 8" }, rooms: [room("104", -1, 1)] },
+  { id: "res-9", code: "SAMP0009", status: "CONFIRMED", adults: 4, children: 2, guest: { fullName: "Sample guest 9" }, rooms: [room("205", 0, 1), room("204", 0, 1)] },
+];

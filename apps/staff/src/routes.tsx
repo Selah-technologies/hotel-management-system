@@ -1,3 +1,4 @@
+import ReservationsPage from "./pages/ReservationsPage";
 import ReportPage from "./pages/ReportPage";
 import ReportsPage from "./pages/ReportsPage";
 import { Navigate, Route, Routes } from "react-router";
@@ -19,7 +20,7 @@ export default function AppRoutes() {
         <Route element={<RequireAccess />}>
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/rooms" element={<RoomsPage />} />
-          <Route path="/reservations" element={<ComingSoonPage title="Reservations" />} />
+          <Route path="/reservations" element={<ReservationsPage />} />
           <Route path="/stays" element={<ComingSoonPage title="Check-in / out" />} />
           <Route path="/guests" element={<ComingSoonPage title="Guests" />} />
                    <Route path="/housekeeping" element={<HousekeepingPage />} />
