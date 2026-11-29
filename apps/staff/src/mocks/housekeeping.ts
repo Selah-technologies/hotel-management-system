@@ -1,10 +1,13 @@
 import { ApiError } from "../api/client";
 import type { CurrentUser } from "../auth/types";
 import type { HousekeepingTask, TaskStatus } from "../types/housekeeping";
+import { sampleSetRoomStatus } from "./rooms";
 
 // SAMPLE DATA ONLY. Not the hotel's real tasks, rooms or staff.
 // Lives in memory only, so a page reload resets it.
 const SAMPLE_CLEANER = "Sample cleaner 1";
+
+let nextTaskNumber = 8;
 
 let tasks: HousekeepingTask[] = [
   { id: "task-1", type: "CHECKOUT_CLEAN", status: "PENDING", notes: null, room: { roomNumber: "103" }, assignedTo: { fullName: SAMPLE_CLEANER } },
@@ -23,7 +26,8 @@ export function sampleListTasks(user: CurrentUser): HousekeepingTask[] {
   return tasks.filter((task) => seesAll || task.assignedTo?.fullName === SAMPLE_CLEANER);
 }
 
-// Imitates the backend check that a task can only move forward from the right status.
+// Imitates the backend check that a task can only move forward from the right status,
+// and that the room status changes together with the task (handbook Chapter 25).
 // The error code name is made up for sample mode.
 function changeStatus(id: string, from: TaskStatus, to: TaskStatus): void {
   const task = tasks.find((item) => item.id === id);
@@ -31,6 +35,9 @@ function changeStatus(id: string, from: TaskStatus, to: TaskStatus): void {
     throw new ApiError(422, "INVALID_TASK_STATE", "This task cannot be changed from its current status.");
   }
   tasks = tasks.map((item) => (item.id === id ? { ...item, status: to } : item));
+  if (to === "IN_PROGRESS") sampleSetRoomStatus(task.room.roomNumber, "CLEANING");
+  // An inspection step before AVAILABLE is TO BE CONFIRMED WITH HOTEL.
+  if (to === "DONE") sampleSetRoomStatus(task.room.roomNumber, "AVAILABLE");
 }
 
 export function sampleStartTask(id: string): void {
@@ -39,4 +46,20 @@ export function sampleStartTask(id: string): void {
 
 export function sampleCompleteTask(id: string): void {
   changeStatus(id, "IN_PROGRESS", "DONE");
+}
+
+// Check-out creates a cleaning task automatically (handbook BR-08). Assigning it is manual.
+export function sampleCreateCheckoutTask(roomNumber: string): void {
+  nextTaskNumber += 1;
+  tasks = [
+    ...tasks,
+    {
+      id: `task-${nextTaskNumber}`,
+      type: "CHECKOUT_CLEAN",
+      status: "PENDING",
+      notes: null,
+      room: { roomNumber },
+      assignedTo: null,
+    },
+  ];
 }

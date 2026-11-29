@@ -56,3 +56,9 @@ export function sampleCancel(id: string, reason: string): void {
       item.id === id ? { ...item, status: "CANCELLED", cancellationReason: reason } : item,
   );
 }
+
+// Used by the sample check-in and check-out in mocks/stays.ts.
+// Reservation["status"] means "whatever type the status field of a Reservation has".
+export function sampleSetStatus(id: string, status: Reservation["status"]): void {
+  store = store.map((item): Reservation => (item.id === id ? { ...item, status } : item));
+}
