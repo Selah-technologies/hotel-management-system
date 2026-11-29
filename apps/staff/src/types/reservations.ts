@@ -25,5 +25,7 @@ export type Reservation = {
   adults: number;
   children: number;
   guest: { fullName: string };
+  specialRequests?: string | null; // "?" means the field may be missing
+  cancellationReason?: string | null;
   rooms: ReservationRoom[];
 };

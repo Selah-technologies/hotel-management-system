@@ -1,9 +1,11 @@
 import { useState } from "react";
+import { Link } from "react-router";
 import PageHeader from "../components/PageHeader";
 import ReservationStatusBadge, { reservationStatusLabel } from "../components/ReservationStatusBadge";
 import SampleDataNotice from "../components/SampleDataNotice";
 import { listReservations } from "../api/reservations";
 import { useLoad } from "../hooks/useLoad";
+import { describeGuests } from "../lib/describeGuests";
 import { formatDate } from "../lib/formatDate";
 import { RESERVATION_STATUSES } from "../types/reservations";
 import type { ReservationRoom, ReservationStatus } from "../types/reservations";
@@ -15,12 +17,6 @@ function stayRange(rooms: ReservationRoom[]): string {
   const checkIns = rooms.map((item) => item.checkInDate).sort();
   const checkOuts = rooms.map((item) => item.checkOutDate).sort();
   return `${formatDate(checkIns[0])} to ${formatDate(checkOuts[checkOuts.length - 1])}`;
-}
-
-function describeGuests(adults: number, children: number): string {
-  const adultText = `${adults} adult${adults === 1 ? "" : "s"}`;
-  if (children === 0) return adultText;
-  return `${adultText}, ${children} child${children === 1 ? "" : "ren"}`;
 }
 
 export default function ReservationsPage() {
@@ -126,7 +122,14 @@ export default function ReservationsPage() {
                 ) : (
                   visible.map((item) => (
                     <tr key={item.id}>
-                      <td className="px-4 py-3 font-semibold text-ink">{item.code}</td>
+                      <td className="px-4 py-3 font-semibold">
+                        <Link
+                          to={`/reservations/${item.id}`}
+                          className="text-ink underline outline-none focus-visible:ring-2 focus-visible:ring-ink"
+                        >
+                          {item.code}
+                        </Link>
+                      </td>
                       <td className="px-4 py-3 text-ink">{item.guest.fullName}</td>
                       <td className="px-4 py-3 text-ink-soft">
                         {item.rooms.map((entry) => entry.room.roomNumber).join(", ")}
