@@ -10,12 +10,13 @@ import SampleDataNotice from "../components/SampleDataNotice";
 import { useLoad } from "../hooks/useLoad";
 import { formatDate } from "../lib/formatDate";
 import { todayIso } from "../lib/today";
-import type { Reservation, ReservationRoom } from "../types/reservations";
+import type { Reservation } from "../types/reservations";
+import { latestCheckOut } from "../lib/stayDates";
 
 // The latest check-out date among a reservation's rooms ("YYYY-MM-DD" sorts correctly as text).
-function latestCheckOut(rooms: ReservationRoom[]): string {
-  return rooms.map((entry) => entry.checkOutDate).sort().at(-1) ?? "";
-}
+// function latestCheckOut(rooms: ReservationRoom[]): string {
+//   return rooms.map((entry) => entry.checkOutDate).sort().at(-1) ?? "";
+// }
 
 function stayingUntil(reservation: Reservation): string {
   const out = latestCheckOut(reservation.rooms);
