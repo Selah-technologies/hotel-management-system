@@ -1,7 +1,8 @@
+import { useState } from "react";
 import { NavLink, Outlet } from "react-router";
+import { isStaffRole, ROLE_LABELS, STAFF_ROLES } from "../auth/standInUser";
 import { useAuth } from "../auth/useAuth";
 import { visibleNavItems } from "../navigation";
-import { useState } from "react";
 
 // Uses the browser's clock. The hotel's time zone is TO BE CONFIRMED WITH HOTEL.
 function formatToday(): string {
@@ -15,8 +16,9 @@ function formatToday(): string {
 
 export default function AppLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const { user } = useAuth();
+  const { user, signInAs, signOut } = useAuth();
   const navItems = visibleNavItems(user);
+
   return (
     <div className="min-h-screen bg-white text-ink md:flex">
       <a
@@ -72,11 +74,35 @@ export default function AppLayout() {
       </aside>
 
       <div className="flex min-h-screen flex-1 flex-col">
-        <header className="hidden h-16 items-center justify-between border-b border-line px-8 md:flex">
-          <p className="text-sm text-ink-soft">{formatToday()}</p>
-  <p className="text-sm text-ink-soft">
-  {user ? `Test role: ${user.role} (temporary, not a real sign-in)` : "Not signed in"}
-</p>
+        <header className="flex min-h-16 flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-2 md:px-8">
+          <p className="hidden text-sm text-ink-soft md:block">{formatToday()}</p>
+          {user ? (
+            <div className="flex flex-wrap items-center gap-3">
+              <label className="flex items-center gap-2 text-sm text-ink-soft">
+                Demo role
+                <select
+                  value={user.role}
+                  onChange={(event) => {
+                    if (isStaffRole(event.target.value)) signInAs(event.target.value);
+                  }}
+                  className="rounded-lg border border-line bg-white px-2 py-1.5 text-sm text-ink outline-none focus-visible:ring-2 focus-visible:ring-ink"
+                >
+                  {STAFF_ROLES.map((role) => (
+                    <option key={role} value={role}>
+                      {ROLE_LABELS[role]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button
+                type="button"
+                onClick={signOut}
+                className="rounded-lg border border-line px-3 py-1.5 text-sm font-semibold text-ink outline-none hover:bg-black/5 focus-visible:ring-2 focus-visible:ring-ink"
+              >
+                Sign out
+              </button>
+            </div>
+          ) : null}
         </header>
         <main id="main" tabIndex={-1} className="flex-1 px-4 py-8 outline-none md:px-8">
           <div className="mx-auto max-w-5xl">

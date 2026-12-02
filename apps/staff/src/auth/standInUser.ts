@@ -1,11 +1,8 @@
 import type { CurrentUser, Permission, StaffRole } from "./types";
 
-// TEMPORARY until GET /api/auth/me exists. Change this one line to try another role.
-const STAND_IN_ROLE: StaffRole = "RECEPTIONIST";
-
 // Copied from the handbook's PROPOSED matrix (Chapter 21).
 // Every cell is TO BE CONFIRMED WITH HOTEL. The real list will come from the API.
-const PERMISSIONS_BY_ROLE: Record<StaffRole, Permission[]> = {
+export const PERMISSIONS_BY_ROLE: Record<StaffRole, Permission[]> = {
   ADMIN: [
     "rooms.view", "rooms.manage", "rates.manage", "reservations.view",
     "reservations.create", "reservations.update", "reservations.cancel",
@@ -31,8 +28,25 @@ const PERMISSIONS_BY_ROLE: Record<StaffRole, Permission[]> = {
   HOUSEKEEPING: ["housekeeping.view_own", "housekeeping.update", "maintenance.report"],
 };
 
-export const STAND_IN_USER: CurrentUser = {
-  displayName: "Test user",
-  role: STAND_IN_ROLE,
-  permissions: PERMISSIONS_BY_ROLE[STAND_IN_ROLE],
+export const STAFF_ROLES = Object.keys(PERMISSIONS_BY_ROLE) as StaffRole[];
+
+export const ROLE_LABELS: Record<StaffRole, string> = {
+  ADMIN: "Admin",
+  MANAGER: "Manager",
+  RECEPTIONIST: "Receptionist",
+  HOUSEKEEPING: "Housekeeping",
 };
+
+// True when the text is one of the four role names (a "type guard").
+export function isStaffRole(value: string): value is StaffRole {
+  return value in PERMISSIONS_BY_ROLE;
+}
+
+// TEMPORARY: builds a fake signed-in user for the demo.
+export function buildUser(role: StaffRole): CurrentUser {
+  return {
+    displayName: "Test user",
+    role,
+    permissions: PERMISSIONS_BY_ROLE[role],
+  };
+}
