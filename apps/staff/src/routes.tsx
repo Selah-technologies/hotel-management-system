@@ -5,6 +5,7 @@ import ComingSoonPage from "./pages/ComingSoonPage";
 import DashboardPage from "./pages/DashboardPage";
 import HousekeepingPage from "./pages/HousekeepingPage";
 import LoginPage from "./pages/LoginPage";
+import NewReservationPage from "./pages/NewReservationPage";
 import NotFoundPage from "./pages/NotFoundPage";
 import ReportPage from "./pages/ReportPage";
 import ReportsPage from "./pages/ReportsPage";
@@ -23,6 +24,7 @@ export default function AppRoutes() {
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/rooms" element={<RoomsPage />} />
           <Route path="/reservations" element={<ReservationsPage />} />
+          <Route path="/reservations/new" element={<NewReservationPage />} />
           <Route path="/reservations/:id" element={<ReservationDetailPage />} />
           <Route path="/stays" element={<StaysPage />} />
           <Route path="/guests" element={<ComingSoonPage title="Guests" />} />

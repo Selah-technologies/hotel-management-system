@@ -1,5 +1,6 @@
 import { ApiError } from "../api/client";
-import type { Reservation, ReservationRoom } from "../types/reservations";
+import type { CreateReservationInput, Reservation, ReservationRoom } from "../types/reservations";
+import { sampleListRooms } from "./rooms";
 
 // SAMPLE DATA ONLY. Not the hotel's real guests, codes or rooms.
 // Dates are relative to today so a demo always shows arrivals and departures for today.
@@ -31,7 +32,7 @@ export const SAMPLE_RESERVATIONS: Reservation[] = [
   { id: "res-9", code: "SAMP0009", status: "CONFIRMED", adults: 4, children: 2, guest: { fullName: "Sample guest 9" }, rooms: [room("205", 0, 1), room("204", 0, 1)] },
 ];
 
-// The sample "database". Cancelling changes it, so the list and the detail page agree.
+// The sample "database". Cancelling and creating change it, so the list and the detail page agree.
 let store: Reservation[] = SAMPLE_RESERVATIONS;
 
 export function sampleList(): Reservation[] {
@@ -61,4 +62,57 @@ export function sampleCancel(id: string, reason: string): void {
 // Reservation["status"] means "whatever type the status field of a Reservation has".
 export function sampleSetStatus(id: string, status: Reservation["status"]): void {
   store = store.map((item): Reservation => (item.id === id ? { ...item, status } : item));
+}
+
+// Statuses that still hold a room (cancelled, no-show and checked-out ones do not).
+const ACTIVE_STATUSES: Reservation["status"][] = ["PENDING", "CONFIRMED", "CHECKED_IN"];
+
+// Imitates the backend: BR-04 (check-out after check-in) and BR-01 (no overlapping bookings).
+// The overlap test is the one in the handbook's SQL: the old booking starts before the new
+// one ends AND ends after the new one starts. Same-day turnover is allowed.
+// The error code names and the CONFIRMED status of a new booking are ASSUMED.
+export function sampleCreate(input: CreateReservationInput): Reservation {
+  if (input.checkOutDate <= input.checkInDate) {
+    throw new ApiError(400, "VALIDATION_ERROR", "Check-out date must be after check-in date.");
+  }
+  const chosenRoom = sampleListRooms().find((item) => item.id === input.roomId);
+  if (!chosenRoom) throw new ApiError(404, "ROOM_NOT_FOUND", "Room not found.");
+
+  const clash = store.some(
+    (item) =>
+      ACTIVE_STATUSES.includes(item.status) &&
+      item.rooms.some(
+        (entry) =>
+          entry.room.roomNumber === chosenRoom.roomNumber &&
+          entry.checkInDate < input.checkOutDate &&
+          entry.checkOutDate > input.checkInDate,
+      ),
+  );
+  if (clash) {
+    throw new ApiError(
+      409,
+      "ROOM_UNAVAILABLE",
+      `Room ${chosenRoom.roomNumber} is already booked for these dates.`,
+    );
+  }
+
+  const number = store.length + 1;
+  const created: Reservation = {
+    id: `res-${number}`,
+    code: `SAMP${String(number).padStart(4, "0")}`,
+    status: "CONFIRMED",
+    adults: input.adults,
+    children: input.children,
+    guest: { fullName: input.guestName },
+    specialRequests: input.specialRequests ?? null,
+    rooms: [
+      {
+        room: { roomNumber: chosenRoom.roomNumber },
+        checkInDate: input.checkInDate,
+        checkOutDate: input.checkOutDate,
+      },
+    ],
+  };
+  store = [...store, created];
+  return created;
 }

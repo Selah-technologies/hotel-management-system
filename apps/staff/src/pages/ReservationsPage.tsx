@@ -4,6 +4,8 @@ import PageHeader from "../components/PageHeader";
 import ReservationStatusBadge, { reservationStatusLabel } from "../components/ReservationStatusBadge";
 import SampleDataNotice from "../components/SampleDataNotice";
 import { listReservations } from "../api/reservations";
+import { hasAnyPermission } from "../auth/permissions";
+import { useAuth } from "../auth/useAuth";
 import { useLoad } from "../hooks/useLoad";
 import { describeGuests } from "../lib/describeGuests";
 import { formatDate } from "../lib/formatDate";
@@ -20,10 +22,12 @@ function stayRange(rooms: ReservationRoom[]): string {
 }
 
 export default function ReservationsPage() {
+  const { user } = useAuth();
   const { data, loading, error, reload } = useLoad(listReservations);
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<ReservationStatus | "ALL">("ALL");
 
+  const canCreate = hasAnyPermission(user, ["reservations.create"]);
   const reservations = data ?? [];
   const needle = query.trim().toLowerCase();
   // The visible list is worked out from the data and the two inputs on every render.
@@ -40,6 +44,17 @@ export default function ReservationsPage() {
     <div>
       <PageHeader title="Reservations" description="Find a reservation by code or guest name." />
       <SampleDataNotice />
+
+      {canCreate && (
+        <div className="mb-4">
+          <Link
+            to="/reservations/new"
+            className="inline-block rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
+          >
+            New reservation
+          </Link>
+        </div>
+      )}
 
       {loading && (
         <p role="status" className="text-sm text-ink-soft">

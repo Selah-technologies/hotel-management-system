@@ -1,6 +1,6 @@
 import { USE_SAMPLE_DATA } from "../config";
-import { sampleCancel, sampleGet, sampleList } from "../mocks/reservations";
-import type { Reservation } from "../types/reservations";
+import { sampleCancel, sampleCreate, sampleGet, sampleList } from "../mocks/reservations";
+import type { CreateReservationInput, Reservation } from "../types/reservations";
 import { api } from "./client";
 
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms)); // imitates network time
@@ -24,6 +24,20 @@ export async function getReservation(id: string): Promise<Reservation> {
     return sampleGet(id);
   }
   return api<Reservation>(`/staff/reservations/${encodeURIComponent(id)}`);
+}
+
+// POST /api/staff/reservations ("Walk-in or phone booking", needs reservations.create).
+// The request body and the response (the new reservation) are ASSUMED.
+// TO BE CONFIRMED WITH MEMBER 2.
+export async function createReservation(input: CreateReservationInput): Promise<Reservation> {
+  if (USE_SAMPLE_DATA) {
+    await pause(300);
+    return sampleCreate(input);
+  }
+  return api<Reservation>("/staff/reservations", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
 }
 
 // POST /api/staff/reservations/{id}/cancel, needs reservations.cancel (handbook Chapter 19).
