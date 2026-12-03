@@ -1,8 +1,9 @@
-import { useState } from "react";
-import { NavLink, Outlet } from "react-router";
+import { useEffect, useState } from "react";
+import { NavLink, Outlet, useLocation } from "react-router";
 import { isStaffRole, ROLE_LABELS, STAFF_ROLES } from "../auth/standInUser";
 import { useAuth } from "../auth/useAuth";
-import { visibleNavItems } from "../navigation";
+import { findNavItem, visibleNavItems } from "../navigation";
+import NavIcon from "./NavIcon";
 
 // Uses the browser's clock. The hotel's time zone is TO BE CONFIRMED WITH HOTEL.
 function formatToday(): string {
@@ -18,6 +19,13 @@ export default function AppLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
   const { user, signInAs, signOut } = useAuth();
   const navItems = visibleNavItems(user);
+  const { pathname } = useLocation();
+  const current = findNavItem(pathname);
+
+  // The browser tab shows the page name, for example "Guests · HMS Staff".
+  useEffect(() => {
+    document.title = current ? `${current.label} · HMS Staff` : "HMS Staff";
+  }, [current]);
 
   return (
     <div className="min-h-screen bg-white text-ink md:flex">
@@ -28,7 +36,7 @@ export default function AppLayout() {
         Skip to content
       </a>
 
-      <aside className="border-b border-line bg-sidebar md:w-60 md:shrink-0 md:border-b-0 md:border-r">
+      <aside className="flex flex-col border-b border-line bg-sidebar md:w-60 md:shrink-0 md:border-b-0 md:border-r">
         <div className="flex h-16 items-center justify-between border-b border-line px-4 md:px-5">
           <div className="flex items-center gap-3">
             <span className="grid size-9 place-items-center rounded-lg bg-ink text-sm font-bold text-white">
@@ -49,7 +57,7 @@ export default function AppLayout() {
         <nav
           id="main-nav"
           aria-label="Main"
-          className={`${menuOpen ? "block" : "hidden"} p-3 md:block`}
+          className={`${menuOpen ? "block" : "hidden"} flex-1 p-3 md:block`}
         >
           <ul className="space-y-1">
             {navItems.map((item) => (
@@ -58,19 +66,27 @@ export default function AppLayout() {
                   to={item.to}
                   onClick={() => setMenuOpen(false)}
                   className={({ isActive }) =>
-                    `block rounded-lg px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 ${
+                    `flex items-center gap-3 rounded-lg px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 ${
                       isActive
                         ? "bg-ink font-semibold text-white"
                         : "text-ink-soft hover:bg-black/5 hover:text-ink"
                     }`
                   }
                 >
+                  <NavIcon to={item.to} />
                   {item.label}
                 </NavLink>
               </li>
             ))}
           </ul>
         </nav>
+        {user ? (
+          <div className="hidden border-t border-line p-4 md:block">
+            <p className="text-xs text-ink-soft">Signed in as</p>
+            <p className="text-sm font-semibold text-ink">{ROLE_LABELS[user.role]}</p>
+            <p className="text-xs text-ink-soft">Demo sign-in, sample data</p>
+          </div>
+        ) : null}
       </aside>
 
       <div className="flex min-h-screen flex-1 flex-col">
