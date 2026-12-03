@@ -36,10 +36,10 @@ export default function AppLayout() {
         Skip to content
       </a>
 
-      <aside className="flex flex-col border-b border-line bg-sidebar md:w-60 md:shrink-0 md:border-b-0 md:border-r">
-        <div className="flex h-16 items-center justify-between border-b border-line px-4 md:px-5">
+      <aside className="flex flex-col border-b border-line bg-sidebar md:w-56 md:shrink-0 md:border-b-0 md:border-r">
+        <div className="flex h-14 items-center justify-between border-b border-line px-4">
           <div className="flex items-center gap-3">
-            <span className="grid size-9 place-items-center rounded-lg bg-ink text-sm font-bold text-white">
+            <span className="grid size-8 place-items-center rounded-lg bg-ink text-sm font-bold text-white">
               H
             </span>
             <span className="text-base font-semibold">HMS Staff</span>
@@ -57,16 +57,16 @@ export default function AppLayout() {
         <nav
           id="main-nav"
           aria-label="Main"
-          className={`${menuOpen ? "block" : "hidden"} flex-1 p-3 md:block`}
+          className={`${menuOpen ? "block" : "hidden"} flex-1 p-2 md:block`}
         >
-          <ul className="space-y-1">
+          <ul className="space-y-0.5">
             {navItems.map((item) => (
               <li key={item.to}>
                 <NavLink
                   to={item.to}
                   onClick={() => setMenuOpen(false)}
                   className={({ isActive }) =>
-                    `flex items-center gap-3 rounded-lg px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 ${
+                    `flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 ${
                       isActive
                         ? "bg-ink font-semibold text-white"
                         : "text-ink-soft hover:bg-black/5 hover:text-ink"
@@ -81,7 +81,7 @@ export default function AppLayout() {
           </ul>
         </nav>
         {user ? (
-          <div className="hidden border-t border-line p-4 md:block">
+          <div className="hidden border-t border-line px-4 py-3 md:block">
             <p className="text-xs text-ink-soft">Signed in as</p>
             <p className="text-sm font-semibold text-ink">{ROLE_LABELS[user.role]}</p>
             <p className="text-xs text-ink-soft">Demo sign-in, sample data</p>
@@ -89,8 +89,8 @@ export default function AppLayout() {
         ) : null}
       </aside>
 
-      <div className="flex min-h-screen flex-1 flex-col">
-        <header className="flex min-h-16 flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-2 md:px-8">
+      <div className="flex min-h-screen min-w-0 flex-1 flex-col">
+        <header className="flex min-h-14 flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-2 md:px-6">
           <p className="hidden text-sm text-ink-soft md:block">{formatToday()}</p>
           {user ? (
             <div className="flex flex-wrap items-center gap-3">
@@ -120,12 +120,12 @@ export default function AppLayout() {
             </div>
           ) : null}
         </header>
-        <main id="main" tabIndex={-1} className="flex-1 px-4 py-8 outline-none md:px-8">
-          <div className="mx-auto max-w-5xl">
+        <main id="main" tabIndex={-1} className="flex-1 px-4 py-5 outline-none md:px-6">
+          <div className="mx-auto max-w-7xl">
             <Outlet />
           </div>
         </main>
-        <footer className="border-t border-line px-4 py-4 text-xs text-ink-soft md:px-8">
+        <footer className="border-t border-line px-4 py-3 text-xs text-ink-soft md:px-6">
           HMS Staff dashboard
         </footer>
       </div>

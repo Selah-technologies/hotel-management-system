@@ -16,14 +16,19 @@ export function describeNights(from: string, to: string): string {
   return `${nights} night${nights === 1 ? "" : "s"}`;
 }
 
-// "Dec 3 to Dec 5". The year is shown only for dates that are not in the current year.
-// Uses the browser's clock; the hotel's time zone is TO BE CONFIRMED WITH HOTEL.
+// "Dec 3 to Dec 5, 2026". The year always appears on the last date (like a single date
+// elsewhere in the app, "Dec 5, 2026") and on the first date only when the years differ.
 export function formatStayRange(from: string, to: string): string {
-  const thisYear = new Date().getFullYear();
-  const show = (iso: string): string => {
-    const options: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
-    if (Number(iso.slice(0, 4)) !== thisYear) options.year = "numeric";
-    return toDate(iso).toLocaleDateString(undefined, options);
-  };
-  return `${show(from)} to ${show(to)}`;
+  const sameYear = from.slice(0, 4) === to.slice(0, 4);
+  const first = toDate(from).toLocaleDateString(undefined, {
+    day: "numeric",
+    month: "short",
+    ...(sameYear ? {} : { year: "numeric" as const }),
+  });
+  const last = toDate(to).toLocaleDateString(undefined, {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+  return `${first} to ${last}`;
 }
