@@ -2,14 +2,18 @@ import type { ReactNode } from "react";
 
 type PanelProps = {
   title: string;
+  action?: ReactNode; // for example a link-button to the full screen
   children: ReactNode;
 };
 
-export default function Panel({ title, children }: PanelProps) {
+export default function Panel({ title, action, children }: PanelProps) {
   return (
-    <section className="rounded-xl border border-line bg-white p-6">
-      <h2 className="text-base font-semibold text-ink">{title}</h2>
-      <div className="mt-3">{children}</div>
+    <section className="rounded-xl border border-line bg-white p-5 md:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-base font-semibold text-ink">{title}</h2>
+        {action}
+      </div>
+      <div className="mt-4">{children}</div>
     </section>
   );
 }

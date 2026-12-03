@@ -1,0 +1,47 @@
+import type { ReactNode } from "react";
+import { Link } from "react-router";
+
+export type KpiTone = "blue" | "slate" | "orange" | "green";
+
+// Same colour pairs as the status badges, so a colour always means the same thing.
+const TONES: Record<KpiTone, string> = {
+  blue: "bg-blue-100 text-blue-900",
+  slate: "bg-slate-100 text-slate-900",
+  orange: "bg-orange-100 text-orange-900",
+  green: "bg-green-100 text-green-900",
+};
+
+type KpiCardProps = {
+  label: string;
+  value: string;
+  note?: string | undefined;
+  tone: KpiTone;
+  icon: ReactNode;
+  to?: string | undefined; // when given, the whole card is a link to that screen
+};
+
+export default function KpiCard({ label, value, note, tone, icon, to }: KpiCardProps) {
+  const content = (
+    <>
+      <span className={`grid size-10 shrink-0 place-items-center rounded-lg ${TONES[tone]}`}>
+        {icon}
+      </span>
+      <span className="min-w-0">
+        <span className="block text-sm text-ink-soft">{label}</span>
+        <span className="mt-0.5 block text-3xl font-semibold tabular-nums text-ink">{value}</span>
+        {note ? <span className="mt-0.5 block text-xs text-ink-soft">{note}</span> : null}
+      </span>
+    </>
+  );
+
+  const base = "flex items-start gap-4 rounded-xl border border-line bg-white p-5";
+  if (!to) return <div className={base}>{content}</div>;
+  return (
+    <Link
+      to={to}
+      className={`${base} outline-none transition-colors hover:bg-sidebar focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2`}
+    >
+      {content}
+    </Link>
+  );
+}
