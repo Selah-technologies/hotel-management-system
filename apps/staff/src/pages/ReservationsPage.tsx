@@ -1,28 +1,34 @@
 import { useState } from "react";
-import { Link } from "react-router";
-import PageHeader from "../components/PageHeader";
-import ReservationStatusBadge, { reservationStatusLabel } from "../components/ReservationStatusBadge";
-import SampleDataNotice from "../components/SampleDataNotice";
+import { Link, useNavigate } from "react-router";
 import { listReservations } from "../api/reservations";
 import { hasAnyPermission } from "../auth/permissions";
 import { useAuth } from "../auth/useAuth";
+import Button, { ButtonLink } from "../components/Button";
+import { INPUT_CLASS } from "../components/FormField";
+import PageHeader from "../components/PageHeader";
+import ReservationStatusBadge, { reservationStatusLabel } from "../components/ReservationStatusBadge";
+import RoomChip from "../components/RoomChip";
+import SampleDataNotice from "../components/SampleDataNotice";
+import { TABLE, TABLE_WRAP, TBODY, TD, TH, THEAD } from "../components/tableStyles";
 import { useLoad } from "../hooks/useLoad";
 import { describeGuests } from "../lib/describeGuests";
-import { formatDate } from "../lib/formatDate";
+import { describeNights, formatStayRange } from "../lib/formatStay";
+import { latestCheckOut } from "../lib/stayDates";
 import { RESERVATION_STATUSES } from "../types/reservations";
 import type { ReservationRoom, ReservationStatus } from "../types/reservations";
 
 // A reservation can have several rooms with their own dates: show the earliest check-in
 // and the latest check-out. "YYYY-MM-DD" strings sort correctly as plain text.
-function stayRange(rooms: ReservationRoom[]): string {
-  if (rooms.length === 0) return "—";
-  const checkIns = rooms.map((item) => item.checkInDate).sort();
-  const checkOuts = rooms.map((item) => item.checkOutDate).sort();
-  return `${formatDate(checkIns[0])} to ${formatDate(checkOuts[checkOuts.length - 1])}`;
+function stayOf(rooms: ReservationRoom[]): { range: string; nights: string } | null {
+  if (rooms.length === 0) return null;
+  const from = rooms.map((item) => item.checkInDate).sort().at(0) ?? "";
+  const to = latestCheckOut(rooms);
+  return { range: formatStayRange(from, to), nights: describeNights(from, to) };
 }
 
 export default function ReservationsPage() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const { data, loading, error, reload } = useLoad(listReservations);
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<ReservationStatus | "ALL">("ALL");
@@ -39,22 +45,18 @@ export default function ReservationsPage() {
         item.code.toLowerCase().includes(needle) ||
         item.guest.fullName.toLowerCase().includes(needle)),
   );
+  const filtering = needle !== "" || status !== "ALL";
 
   return (
     <div>
-      <PageHeader title="Reservations" description="Find a reservation by code or guest name." />
+      <PageHeader
+        title="Reservations"
+        description="Find a reservation by code or guest name."
+        actions={
+          canCreate ? <ButtonLink to="/reservations/new">New reservation</ButtonLink> : undefined
+        }
+      />
       <SampleDataNotice />
-
-      {canCreate && (
-        <div className="mb-4">
-          <Link
-            to="/reservations/new"
-            className="inline-block rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
-          >
-            New reservation
-          </Link>
-        </div>
-      )}
 
       {loading && (
         <p role="status" className="text-sm text-ink-soft">
@@ -65,13 +67,9 @@ export default function ReservationsPage() {
       {!loading && error && (
         <div role="alert" className="rounded-xl border border-line bg-white p-6">
           <p className="text-sm text-danger">{error}</p>
-          <button
-            type="button"
-            onClick={reload}
-            className="mt-3 rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
-          >
+          <Button className="mt-3" onClick={reload}>
             Try again
-          </button>
+          </Button>
         </div>
       )}
 
@@ -82,32 +80,36 @@ export default function ReservationsPage() {
               <label htmlFor="search" className="block text-sm font-semibold text-ink">
                 Search
               </label>
-              <input
-                id="search"
-                type="search"
-                placeholder="Code or guest name"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                className="mt-1 block w-full rounded-lg border border-line px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ink"
-              />
+              <div className="mt-1">
+                <input
+                  id="search"
+                  type="search"
+                  placeholder="Code or guest name"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  className={INPUT_CLASS}
+                />
+              </div>
             </div>
             <div>
               <label htmlFor="status" className="block text-sm font-semibold text-ink">
                 Status
               </label>
-              <select
-                id="status"
-                value={status}
-                onChange={(event) => setStatus(event.target.value as ReservationStatus | "ALL")}
-                className="mt-1 block w-full rounded-lg border border-line bg-white px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ink"
-              >
-                <option value="ALL">All statuses</option>
-                {RESERVATION_STATUSES.map((value) => (
-                  <option key={value} value={value}>
-                    {reservationStatusLabel(value)}
-                  </option>
-                ))}
-              </select>
+              <div className="mt-1">
+                <select
+                  id="status"
+                  value={status}
+                  onChange={(event) => setStatus(event.target.value as ReservationStatus | "ALL")}
+                  className={INPUT_CLASS}
+                >
+                  <option value="ALL">All statuses</option>
+                  {RESERVATION_STATUSES.map((value) => (
+                    <option key={value} value={value}>
+                      {reservationStatusLabel(value)}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
           </div>
 
@@ -115,51 +117,84 @@ export default function ReservationsPage() {
             Showing {visible.length} of {reservations.length} reservations
           </p>
 
-          <div className="overflow-x-auto rounded-xl border border-line">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-night text-white">
+          <div className={TABLE_WRAP}>
+            <table className={TABLE}>
+              <thead className={THEAD}>
                 <tr>
-                  <th scope="col" className="px-4 py-3 font-semibold">Code</th>
-                  <th scope="col" className="px-4 py-3 font-semibold">Guest</th>
-                  <th scope="col" className="px-4 py-3 font-semibold">Rooms</th>
-                  <th scope="col" className="px-4 py-3 font-semibold">Stay</th>
-                  <th scope="col" className="px-4 py-3 font-semibold">People</th>
-                  <th scope="col" className="px-4 py-3 font-semibold">Status</th>
+                  <th scope="col" className={TH}>Code</th>
+                  <th scope="col" className={TH}>Guest</th>
+                  <th scope="col" className={TH}>Rooms</th>
+                  <th scope="col" className={TH}>Stay</th>
+                  <th scope="col" className={TH}>People</th>
+                  <th scope="col" className={TH}>Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-line">
+              <tbody className={TBODY}>
                 {visible.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="px-4 py-6 text-center text-ink-soft">
-                      No reservations match your search.
+                    <td colSpan={6} className="px-4 py-8 text-center text-ink-soft">
+                      <p>No reservations match your search.</p>
+                      {filtering && (
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          className="mt-3"
+                          onClick={() => {
+                            setQuery("");
+                            setStatus("ALL");
+                          }}
+                        >
+                          Clear search and filter
+                        </Button>
+                      )}
                     </td>
                   </tr>
                 ) : (
-                  visible.map((item) => (
-                    <tr key={item.id}>
-                      <td className="px-4 py-3 font-semibold">
-                        <Link
-                          to={`/reservations/${item.id}`}
-                          className="text-ink underline outline-none focus-visible:ring-2 focus-visible:ring-ink"
-                        >
-                          {item.code}
-                        </Link>
-                      </td>
-                      <td className="px-4 py-3 text-ink">{item.guest.fullName}</td>
-                      <td className="px-4 py-3 text-ink-soft">
-                        {item.rooms.map((entry) => entry.room.roomNumber).join(", ")}
-                      </td>
-                      <td className="whitespace-nowrap px-4 py-3 text-ink-soft">
-                        {stayRange(item.rooms)}
-                      </td>
-                      <td className="px-4 py-3 text-ink-soft">
-                        {describeGuests(item.adults, item.children)}
-                      </td>
-                      <td className="px-4 py-3">
-                        <ReservationStatusBadge status={item.status} />
-                      </td>
-                    </tr>
-                  ))
+                  visible.map((item) => {
+                    const stay = stayOf(item.rooms);
+                    return (
+                      <tr
+                        key={item.id}
+                        // A mouse convenience: click anywhere on the row. Keyboard users use the code link.
+                        onClick={(event) => {
+                          if ((event.target as HTMLElement).closest("a")) return; // the link does its own job
+                          navigate(`/reservations/${item.id}`);
+                        }}
+                        className="cursor-pointer hover:bg-sidebar"
+                      >
+                        <td className={TD}>
+                          <Link
+                            to={`/reservations/${item.id}`}
+                            className="font-semibold text-ink outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ink"
+                          >
+                            {item.code}
+                          </Link>
+                        </td>
+                        <td className={`${TD} font-medium text-ink`}>{item.guest.fullName}</td>
+                        <td className={TD}>
+                          <RoomChip>
+                            {item.rooms.map((entry) => entry.room.roomNumber).join(", ")}
+                          </RoomChip>
+                        </td>
+                        <td className={`${TD} whitespace-nowrap`}>
+                          {stay ? (
+                            <>
+                              <span className="block text-ink">{stay.range}</span>
+                              <span className="block text-xs text-ink-soft">{stay.nights}</span>
+                            </>
+                          ) : (
+                            <span className="text-ink-soft">—</span>
+                          )}
+                        </td>
+                        <td className={`${TD} text-ink-soft`}>
+                          {describeGuests(item.adults, item.children)}
+                        </td>
+                        <td className={TD}>
+                          <ReservationStatusBadge status={item.status} />
+                        </td>
+                      </tr>
+                    );
+                  })
                 )}
               </tbody>
             </table>

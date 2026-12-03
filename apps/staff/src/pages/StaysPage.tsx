@@ -4,19 +4,16 @@ import { ApiError } from "../api/client";
 import { checkIn, checkOut, listArrivals, listInHouse } from "../api/stays";
 import { hasAnyPermission } from "../auth/permissions";
 import { useAuth } from "../auth/useAuth";
+import Button from "../components/Button";
 import PageHeader from "../components/PageHeader";
 import ReservationStatusBadge from "../components/ReservationStatusBadge";
+import RoomChip from "../components/RoomChip";
 import SampleDataNotice from "../components/SampleDataNotice";
 import { useLoad } from "../hooks/useLoad";
 import { formatDate } from "../lib/formatDate";
+import { latestCheckOut } from "../lib/stayDates";
 import { todayIso } from "../lib/today";
 import type { Reservation } from "../types/reservations";
-import { latestCheckOut } from "../lib/stayDates";
-
-// The latest check-out date among a reservation's rooms ("YYYY-MM-DD" sorts correctly as text).
-// function latestCheckOut(rooms: ReservationRoom[]): string {
-//   return rooms.map((entry) => entry.checkOutDate).sort().at(-1) ?? "";
-// }
 
 function stayingUntil(reservation: Reservation): string {
   const out = latestCheckOut(reservation.rooms);
@@ -39,7 +36,9 @@ type SectionProps = {
   reload: () => void;
   emptyText: string;
   note: (reservation: Reservation) => string;
+  isUrgent?: (reservation: Reservation) => boolean; // true for guests who are late
   actionLabel: string;
+  actionVariant: "primary" | "secondary";
   onAction?: (id: string) => void; // missing when the user may not do this action
   busyId: string | null;
 };
@@ -52,13 +51,22 @@ function Section({
   reload,
   emptyText,
   note,
+  isUrgent,
   actionLabel,
+  actionVariant,
   onAction,
   busyId,
 }: SectionProps) {
   return (
     <section>
-      <h2 className="mb-3 text-lg font-semibold text-ink">{title}</h2>
+      <h2 className="mb-3 flex items-center gap-2 text-lg font-semibold text-ink">
+        {title}
+        {items && !error && (
+          <span className="rounded-full bg-sidebar px-2 py-0.5 text-xs font-semibold text-ink-soft">
+            {items.length}
+          </span>
+        )}
+      </h2>
 
       {loading && (
         <p role="status" className="text-sm text-ink-soft">
@@ -69,13 +77,9 @@ function Section({
       {!loading && error && (
         <div role="alert" className="rounded-xl border border-line bg-white p-4">
           <p className="text-sm text-danger">{error}</p>
-          <button
-            type="button"
-            onClick={reload}
-            className="mt-3 rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
-          >
+          <Button className="mt-3" onClick={reload}>
             Try again
-          </button>
+          </Button>
         </div>
       )}
 
@@ -85,42 +89,45 @@ function Section({
 
       {!loading && !error && items && items.length > 0 && (
         <ul className="space-y-3">
-          {items.map((item) => (
-            <li
-              key={item.id}
-              className="flex flex-col gap-3 rounded-xl border border-line bg-white p-4 sm:flex-row sm:items-center sm:justify-between"
-            >
-              <div>
-                <p>
-                  <Link
-                    to={`/reservations/${item.id}`}
-                    className="font-semibold text-ink underline outline-none focus-visible:ring-2 focus-visible:ring-ink"
-                  >
-                    {item.code}
-                  </Link>{" "}
-                  <span className="text-ink">{item.guest.fullName}</span>
-                </p>
-                <p className="text-sm text-ink-soft">
-                  Room{item.rooms.length === 1 ? "" : "s"}{" "}
-                  {item.rooms.map((entry) => entry.room.roomNumber).join(", ")}
-                </p>
-                <p className="text-sm text-ink-soft">{note(item)}</p>
-              </div>
-              <div className="flex items-center gap-3">
-                <ReservationStatusBadge status={item.status} />
-                {onAction && (
-                  <button
-                    type="button"
-                    disabled={busyId === item.id}
-                    onClick={() => onAction(item.id)}
-                    className="min-h-10 rounded-lg bg-ink px-4 text-sm font-semibold text-white outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 disabled:opacity-60"
-                  >
-                    {busyId === item.id ? "Saving…" : actionLabel}
-                  </button>
-                )}
-              </div>
-            </li>
-          ))}
+          {items.map((item) => {
+            const urgent = isUrgent ? isUrgent(item) : false;
+            return (
+              <li
+                key={item.id}
+                className={`flex flex-col gap-3 rounded-xl border bg-white p-4 sm:flex-row sm:items-center ${
+                  urgent ? "border-red-300" : "border-line"
+                }`}
+              >
+                <div className="flex min-w-0 flex-1 items-center gap-4">
+                  <RoomChip>{item.rooms.map((entry) => entry.room.roomNumber).join(", ")}</RoomChip>
+                  <div className="min-w-0">
+                    <Link
+                      to={`/reservations/${item.id}`}
+                      className="block truncate font-semibold text-ink outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ink"
+                    >
+                      {item.guest.fullName}
+                    </Link>
+                    <p className="truncate text-xs text-ink-soft">{item.code}</p>
+                    <p className={`text-sm ${urgent ? "font-semibold text-danger" : "text-ink-soft"}`}>
+                      {note(item)}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3 sm:justify-end">
+                  <ReservationStatusBadge status={item.status} />
+                  {onAction && (
+                    <Button
+                      variant={actionVariant}
+                      disabled={busyId !== null}
+                      onClick={() => onAction(item.id)}
+                    >
+                      {busyId === item.id ? "Saving…" : actionLabel}
+                    </Button>
+                  )}
+                </div>
+              </li>
+            );
+          })}
         </ul>
       )}
     </section>
@@ -143,6 +150,13 @@ export default function StaysPage() {
   const canCheckIn = hasAnyPermission(user, ["stays.check_in"]);
   const canCheckOut = hasAnyPermission(user, ["stays.check_out"]);
 
+  // Worked out on every render: guests leaving first (and any overdue ones) come first.
+  // "YYYY-MM-DD" text sorts in date order.
+  const inHouseSorted =
+    inHouse.data === null
+      ? null
+      : [...inHouse.data].sort((a, b) => latestCheckOut(a.rooms).localeCompare(latestCheckOut(b.rooms)));
+
   async function run(id: string, action: (reservationId: string) => Promise<void>) {
     setBusyId(id);
     setActionError(null);
@@ -164,7 +178,7 @@ export default function StaysPage() {
       <SampleDataNotice />
 
       {actionError && (
-        <p role="alert" className="mb-4 text-sm text-danger">
+        <p role="alert" className="mb-4 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-danger">
           {actionError}
         </p>
       )}
@@ -179,18 +193,24 @@ export default function StaysPage() {
           emptyText="No one is arriving today."
           note={stayingUntil}
           actionLabel="Check in"
+          actionVariant="primary"
           onAction={canCheckIn ? (id) => run(id, checkIn) : undefined}
           busyId={busyId}
         />
         <Section
           title="In the hotel"
-          items={inHouse.data}
+          items={inHouseSorted}
           loading={inHouse.loading}
           error={inHouse.error}
           reload={inHouse.reload}
           emptyText="No guests are checked in."
           note={(reservation) => departureNote(reservation, today)}
+          isUrgent={(reservation) => {
+            const out = latestCheckOut(reservation.rooms);
+            return out !== "" && out < today;
+          }}
           actionLabel="Check out"
+          actionVariant="secondary"
           onAction={canCheckOut ? (id) => run(id, checkOut) : undefined}
           busyId={busyId}
         />
