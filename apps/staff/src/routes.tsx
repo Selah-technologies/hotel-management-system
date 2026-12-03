@@ -3,6 +3,7 @@ import RequireAccess from "./auth/RequireAccess";
 import AppLayout from "./components/AppLayout";
 import ComingSoonPage from "./pages/ComingSoonPage";
 import DashboardPage from "./pages/DashboardPage";
+import GuestsPage from "./pages/GuestsPage";
 import HousekeepingPage from "./pages/HousekeepingPage";
 import LoginPage from "./pages/LoginPage";
 import NewReservationPage from "./pages/NewReservationPage";
@@ -27,7 +28,7 @@ export default function AppRoutes() {
           <Route path="/reservations/new" element={<NewReservationPage />} />
           <Route path="/reservations/:id" element={<ReservationDetailPage />} />
           <Route path="/stays" element={<StaysPage />} />
-          <Route path="/guests" element={<ComingSoonPage title="Guests" />} />
+          <Route path="/guests" element={<GuestsPage />} />
           <Route path="/housekeeping" element={<HousekeepingPage />} />
           <Route path="/maintenance" element={<ComingSoonPage title="Maintenance" />} />
           <Route path="/reports" element={<ReportsPage />} />
