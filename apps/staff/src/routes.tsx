@@ -15,6 +15,7 @@ import ReservationDetailPage from "./pages/ReservationDetailPage";
 import ReservationsPage from "./pages/ReservationsPage";
 import RoomsPage from "./pages/RoomsPage";
 import StaysPage from "./pages/StaysPage";
+import UsersPage from "./pages/UsersPage";
 
 export default function AppRoutes() {
   return (
@@ -34,7 +35,7 @@ export default function AppRoutes() {
           <Route path="/maintenance" element={<MaintenancePage />} />
           <Route path="/reports" element={<ReportsPage />} />
           <Route path="/reports/:slug" element={<ReportPage />} />
-          <Route path="/users" element={<ComingSoonPage title="Users" />} />
+                    <Route path="/users" element={<UsersPage />} />
           <Route path="/settings" element={<ComingSoonPage title="Settings" />} />
           <Route path="/audit" element={<ComingSoonPage title="Audit log" />} />
           <Route path="*" element={<NotFoundPage />} />
