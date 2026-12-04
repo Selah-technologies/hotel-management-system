@@ -137,7 +137,9 @@ function ReservationList({
             const info = meta(item);
             return (
               <li key={item.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-2.5">
-                <RoomChip>{item.rooms.map((entry) => entry.room.roomNumber).join(", ")}</RoomChip>
+                                <div className="w-24 shrink-0">
+                  <RoomChip>{item.rooms.map((entry) => entry.room.roomNumber).join(", ")}</RoomChip>
+                </div>
                 <div className="min-w-0 flex-1 basis-36">
                   <Link
                     to={`/reservations/${item.id}`}
