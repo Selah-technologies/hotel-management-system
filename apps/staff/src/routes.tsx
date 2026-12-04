@@ -1,7 +1,6 @@
 import { Navigate, Route, Routes } from "react-router";
 import RequireAccess from "./auth/RequireAccess";
 import AppLayout from "./components/AppLayout";
-import ComingSoonPage from "./pages/ComingSoonPage";
 import DashboardPage from "./pages/DashboardPage";
 import GuestsPage from "./pages/GuestsPage";
 import HousekeepingPage from "./pages/HousekeepingPage";
@@ -16,6 +15,7 @@ import ReservationsPage from "./pages/ReservationsPage";
 import RoomsPage from "./pages/RoomsPage";
 import StaysPage from "./pages/StaysPage";
 import SettingsPage from "./pages/SettingsPage";
+import AuditPage from "./pages/AuditPage";
 import UsersPage from "./pages/UsersPage";
 
 export default function AppRoutes() {
@@ -38,7 +38,7 @@ export default function AppRoutes() {
           <Route path="/reports/:slug" element={<ReportPage />} />
                     <Route path="/users" element={<UsersPage />} />
                     <Route path="/settings" element={<SettingsPage />} />
-          <Route path="/audit" element={<ComingSoonPage title="Audit log" />} />
+                   <Route path="/audit" element={<AuditPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Route>
