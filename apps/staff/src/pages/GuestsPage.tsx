@@ -4,9 +4,11 @@ import { ApiError } from "../api/client";
 import { createGuest, listGuests } from "../api/guests";
 import { hasAnyPermission } from "../auth/permissions";
 import { useAuth } from "../auth/useAuth";
+import Button from "../components/Button";
 import FormField, { fieldProps, INPUT_CLASS } from "../components/FormField";
 import PageHeader from "../components/PageHeader";
 import SampleDataNotice from "../components/SampleDataNotice";
+import { TABLE, TABLE_WRAP, TBODY, TD, TH, THEAD } from "../components/tableStyles";
 import { useLoad } from "../hooks/useLoad";
 
 type FormValues = { fullName: string; phone: string; email: string };
@@ -93,7 +95,22 @@ export default function GuestsPage() {
 
   return (
     <div>
-      <PageHeader title="Guests" description="Find a guest by name, phone or email." />
+      <PageHeader
+        title="Guests"
+        description="Find a guest by name, phone or email."
+        actions={
+          canManage && !showForm ? (
+            <Button
+              onClick={() => {
+                setNotice(null);
+                setShowForm(true);
+              }}
+            >
+              Add guest
+            </Button>
+          ) : undefined
+        }
+      />
       <SampleDataNotice />
 
       {notice && (
@@ -102,26 +119,11 @@ export default function GuestsPage() {
         </p>
       )}
 
-      {canManage && !showForm && (
-        <div className="mb-4">
-          <button
-            type="button"
-            onClick={() => {
-              setNotice(null);
-              setShowForm(true);
-            }}
-            className="rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
-          >
-            Add guest
-          </button>
-        </div>
-      )}
-
       {canManage && showForm && (
         <form
           onSubmit={handleSubmit}
           noValidate
-          className="mb-6 max-w-2xl rounded-xl border border-line bg-white p-6"
+          className="mb-6 max-w-2xl rounded-xl border border-line bg-white p-5"
         >
           <h2 className="mb-4 text-base font-semibold text-ink">New guest</h2>
           <div className="grid gap-4 md:grid-cols-2">
@@ -161,26 +163,18 @@ export default function GuestsPage() {
           </div>
 
           {formError ? (
-            <p role="alert" className="mt-4 rounded-lg border border-line bg-sidebar px-4 py-3 text-sm text-danger">
+            <p role="alert" className="mt-4 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-danger">
               {formError}
             </p>
           ) : null}
 
-          <div className="mt-6 flex flex-wrap items-center gap-3">
-            <button
-              type="submit"
-              disabled={submitting}
-              className="rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 disabled:opacity-60"
-            >
+          <div className="mt-5 flex flex-wrap items-center gap-3">
+            <Button type="submit" disabled={submitting}>
               {submitting ? "Saving…" : "Save guest"}
-            </button>
-            <button
-              type="button"
-              onClick={closeForm}
-              className="rounded-lg border border-line px-4 py-2 text-sm font-semibold text-ink outline-none hover:bg-black/5 focus-visible:ring-2 focus-visible:ring-ink"
-            >
+            </Button>
+            <Button variant="secondary" onClick={closeForm}>
               Cancel
-            </button>
+            </Button>
           </div>
         </form>
       )}
@@ -194,13 +188,9 @@ export default function GuestsPage() {
       {!loading && error && (
         <div role="alert" className="rounded-xl border border-line bg-white p-6">
           <p className="text-sm text-danger">{error}</p>
-          <button
-            type="button"
-            onClick={reload}
-            className="mt-3 rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
-          >
+          <Button className="mt-3" onClick={reload}>
             Try again
-          </button>
+          </Button>
         </div>
       )}
 
@@ -210,42 +200,54 @@ export default function GuestsPage() {
             <label htmlFor="guest-search" className="block text-sm font-semibold text-ink">
               Search
             </label>
-            <input
-              id="guest-search"
-              type="search"
-              placeholder="Name, phone or email"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              className="mt-1 block w-full rounded-lg border border-line px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ink"
-            />
+            <div className="mt-1">
+              <input
+                id="guest-search"
+                type="search"
+                placeholder="Name, phone or email"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                className={INPUT_CLASS}
+              />
+            </div>
           </div>
 
           <p role="status" className="mb-2 text-sm text-ink-soft">
             Showing {visible.length} of {guests.length} guests
           </p>
 
-          <div className="overflow-x-auto rounded-xl border border-line">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-night text-white">
+          <div className={TABLE_WRAP}>
+            <table className={TABLE}>
+              <thead className={THEAD}>
                 <tr>
-                  <th scope="col" className="px-4 py-3 font-semibold">Name</th>
-                  <th scope="col" className="px-4 py-3 font-semibold">Phone</th>
-                  <th scope="col" className="px-4 py-3 font-semibold">Email</th>
+                  <th scope="col" className={TH}>Name</th>
+                  <th scope="col" className={TH}>Phone</th>
+                  <th scope="col" className={TH}>Email</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-line">
+              <tbody className={TBODY}>
                 {visible.length === 0 ? (
                   <tr>
-                    <td colSpan={3} className="px-4 py-6 text-center text-ink-soft">
-                      No guests match your search.
+                    <td colSpan={3} className="px-4 py-8 text-center text-ink-soft">
+                      <p>No guests match your search.</p>
+                      {needle !== "" && (
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          className="mt-3"
+                          onClick={() => setQuery("")}
+                        >
+                          Clear search
+                        </Button>
+                      )}
                     </td>
                   </tr>
                 ) : (
                   visible.map((item) => (
-                    <tr key={item.id}>
-                      <td className="px-4 py-3 font-semibold text-ink">{item.fullName}</td>
-                      <td className="px-4 py-3 text-ink-soft">{item.phone ?? "—"}</td>
-                      <td className="px-4 py-3 text-ink-soft">{item.email ?? "—"}</td>
+                    <tr key={item.id} className="hover:bg-sidebar">
+                      <td className={`${TD} font-semibold text-ink`}>{item.fullName}</td>
+                      <td className={`${TD} text-ink-soft`}>{item.phone ?? "—"}</td>
+                      <td className={`${TD} text-ink-soft`}>{item.email ?? "—"}</td>
                     </tr>
                   ))
                 )}

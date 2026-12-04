@@ -15,19 +15,17 @@ import { latestCheckOut } from "../lib/stayDates";
 import { todayIso } from "../lib/today";
 import type { Reservation } from "../types/reservations";
 
-function stayingUntil(reservation: Reservation): string {
+function checkOutDateNote(reservation: Reservation): string {
   const out = latestCheckOut(reservation.rooms);
-  return out === "" ? "" : `Staying until ${formatDate(out)}`;
+  return out === "" ? "" : `Check-out date: ${formatDate(out)}`;
 }
 
 function departureNote(reservation: Reservation, today: string): string {
   const out = latestCheckOut(reservation.rooms);
   if (out === "") return "";
-  if (out === today) return "Departs today";
-  if (out < today) return `Overdue: was due out ${formatDate(out)}`;
-  return `Departs ${formatDate(out)}`;
+  if (out < today) return `Overdue check-out: was due ${formatDate(out)}`;
+  return `Check-out date: ${formatDate(out)}`;
 }
-
 type SectionProps = {
   title: string;
   items: Reservation[] | null;
@@ -174,7 +172,7 @@ export default function StaysPage() {
 
   return (
     <div>
-      <PageHeader title="Check-in / out" description={`Today is ${formatDate(today)}.`} />
+           <PageHeader title="Check-in / out" description="Guests arriving and leaving today." />
       <SampleDataNotice />
 
       {actionError && (
@@ -191,7 +189,7 @@ export default function StaysPage() {
           error={arrivals.error}
           reload={arrivals.reload}
           emptyText="No one is arriving today."
-          note={stayingUntil}
+                   note={checkOutDateNote}
           actionLabel="Check in"
           actionVariant="primary"
           onAction={canCheckIn ? (id) => run(id, checkIn) : undefined}

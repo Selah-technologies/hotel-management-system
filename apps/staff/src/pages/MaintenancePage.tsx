@@ -6,11 +6,21 @@ import { listMaintenance, reportMaintenance, updateMaintenanceStatus } from "../
 import { listRooms } from "../api/rooms";
 import { hasAnyPermission } from "../auth/permissions";
 import { useAuth } from "../auth/useAuth";
+import Button from "../components/Button";
 import FormField, { fieldProps, INPUT_CLASS } from "../components/FormField";
+import {
+  MaintenanceStatusBadge,
+  SeverityBadge,
+  maintenanceStatusLabel,
+  severityLabel,
+} from "../components/MaintenanceBadges";
 import PageHeader from "../components/PageHeader";
+import RoomChip from "../components/RoomChip";
 import SampleDataNotice from "../components/SampleDataNotice";
+import { TABLE, TABLE_WRAP, TBODY, TD, TH, THEAD } from "../components/tableStyles";
 import { useLoad } from "../hooks/useLoad";
 import { formatDate } from "../lib/formatDate";
+import { formatStayRange } from "../lib/formatStay";
 import { daysFromTodayIso } from "../lib/today";
 import { SEVERITIES } from "../types/maintenance";
 import type {
@@ -20,20 +30,6 @@ import type {
   Severity,
 } from "../types/maintenance";
 import type { Reservation } from "../types/reservations";
-
-const SEVERITY_LABELS: Record<Severity, string> = {
-  LOW: "Low",
-  MEDIUM: "Medium",
-  HIGH: "High",
-  CRITICAL: "Critical",
-};
-
-const STATUS_LABELS: Record<MaintenanceStatus, string> = {
-  OPEN: "Open",
-  IN_PROGRESS: "In progress",
-  RESOLVED: "Resolved",
-  CANCELLED: "Cancelled",
-};
 
 // What a manager can do next, by current status (the same order the backend allows).
 const NEXT_ACTIONS: Record<MaintenanceStatus, { label: string; to: MaintenanceStatus }[]> = {
@@ -49,18 +45,8 @@ const NEXT_ACTIONS: Record<MaintenanceStatus, { label: string; to: MaintenanceSt
   CANCELLED: [],
 };
 
-// A small label. The words always show, so colour is never the only signal.
-function Pill({ text, strong }: { text: string; strong?: boolean }) {
-  return (
-    <span
-      className={`inline-block rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
-        strong ? "border-danger text-danger" : "border-line text-ink-soft"
-      }`}
-    >
-      {text}
-    </span>
-  );
-}
+const isClosed = (item: MaintenanceRequest) =>
+  item.status === "RESOLVED" || item.status === "CANCELLED";
 
 type FormValues = {
   title: string;
@@ -103,10 +89,22 @@ function validate(values: FormValues): FormErrors {
   return errors;
 }
 
-function describeBlock(item: MaintenanceRequest): string {
-  if (!item.blocksRoom || !item.blockFrom) return "No";
-  const from = formatDate(item.blockFrom);
-  return item.blockUntil ? `${from} to ${formatDate(item.blockUntil)}` : `From ${from}, no end date`;
+// The "Block" column: whether the issue takes the room off sale, and for which dates.
+function BlockCell({ item }: { item: MaintenanceRequest }) {
+  if (!item.blocksRoom || !item.blockFrom) return <span className="text-ink-soft">—</span>;
+  const closed = isClosed(item);
+  return (
+    <>
+      <span className={`block font-semibold ${closed ? "text-ink-soft" : "text-danger"}`}>
+        {closed ? "Block ended" : "Blocked"}
+      </span>
+      <span className="block text-xs text-ink-soft">
+        {item.blockUntil
+          ? formatStayRange(item.blockFrom, item.blockUntil)
+          : `From ${formatDate(item.blockFrom)}`}
+      </span>
+    </>
+  );
 }
 
 export default function MaintenancePage() {
@@ -135,9 +133,21 @@ export default function MaintenancePage() {
   // Derived, not stored: after the first "Save" press the messages follow every keystroke.
   const errors: FormErrors = submitted ? validate(values) : {};
 
+  // Work that is still open comes first. sort() keeps the newest-first order inside each group.
+  const rows = [...(requests.data ?? [])].sort(
+    (a, b) => Number(isClosed(a)) - Number(isClosed(b)),
+  );
+  const stillOpen = rows.filter((item) => !isClosed(item)).length;
+
   // K is "one of the field names" and the value must be the type of THAT field.
   function setField<K extends keyof FormValues>(name: K, value: FormValues[K]) {
     setValues((previous) => ({ ...previous, [name]: value }));
+  }
+
+  function openForm() {
+    setNotice(null);
+    setAffected([]);
+    setShowForm(true);
   }
 
   function closeForm() {
@@ -201,7 +211,7 @@ export default function MaintenancePage() {
       setNotice(
         status === "RESOLVED" && item.blocksRoom && roomNumber
           ? `Resolved. If room ${roomNumber} was out of service, it now shows as Dirty so it is cleaned before it is sold again.`
-          : `Marked ${STATUS_LABELS[status].toLowerCase()}.`,
+          : `Marked ${maintenanceStatusLabel(status).toLowerCase()}.`,
       );
       requests.reload();
     } catch (err) {
@@ -220,6 +230,7 @@ export default function MaintenancePage() {
             ? "Report problems and keep track of repairs."
             : "Report a problem with a room or a common area."
         }
+        actions={!showForm ? <Button onClick={openForm}>Report an issue</Button> : undefined}
       />
       <SampleDataNotice />
 
@@ -230,7 +241,7 @@ export default function MaintenancePage() {
       )}
 
       {affected.length > 0 && (
-        <div role="alert" className="mb-4 rounded-xl border border-danger bg-white p-4">
+        <div role="alert" className="mb-4 rounded-xl border border-red-300 bg-red-50 p-4">
           <p className="text-sm font-semibold text-ink">
             {affected.length} {affected.length === 1 ? "reservation overlaps" : "reservations overlap"} this block
           </p>
@@ -243,7 +254,7 @@ export default function MaintenancePage() {
                 <li key={item.id}>
                   <Link
                     to={`/reservations/${item.id}`}
-                    className="underline outline-none focus-visible:ring-2 focus-visible:ring-ink"
+                    className="font-semibold underline outline-none focus-visible:ring-2 focus-visible:ring-ink"
                   >
                     {item.code}
                   </Link>{" "}
@@ -257,22 +268,6 @@ export default function MaintenancePage() {
         </div>
       )}
 
-      {!showForm && (
-        <div className="mb-4">
-          <button
-            type="button"
-            onClick={() => {
-              setNotice(null);
-              setAffected([]);
-              setShowForm(true);
-            }}
-            className="rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
-          >
-            Report an issue
-          </button>
-        </div>
-      )}
-
       {showForm && (
         <>
           {rooms.loading && (
@@ -283,20 +278,16 @@ export default function MaintenancePage() {
           {!rooms.loading && rooms.error && (
             <div role="alert" className="mb-4 rounded-xl border border-line bg-white p-6">
               <p className="text-sm text-danger">{rooms.error}</p>
-              <button
-                type="button"
-                onClick={rooms.reload}
-                className="mt-3 rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
-              >
+              <Button className="mt-3" onClick={rooms.reload}>
                 Try again
-              </button>
+              </Button>
             </div>
           )}
           {!rooms.loading && !rooms.error && (
             <form
               onSubmit={handleSubmit}
               noValidate
-              className="mb-6 max-w-2xl rounded-xl border border-line bg-white p-6"
+              className="mb-6 max-w-2xl rounded-xl border border-line bg-white p-5"
             >
               <h2 className="mb-4 text-base font-semibold text-ink">Report an issue</h2>
               <div className="grid gap-4 md:grid-cols-2">
@@ -340,7 +331,7 @@ export default function MaintenancePage() {
                   >
                     {SEVERITIES.map((item) => (
                       <option key={item} value={item}>
-                        {SEVERITY_LABELS[item]}
+                        {severityLabel(item)}
                       </option>
                     ))}
                   </select>
@@ -396,26 +387,18 @@ export default function MaintenancePage() {
               </div>
 
               {formError ? (
-                <p role="alert" className="mt-4 rounded-lg border border-line bg-sidebar px-4 py-3 text-sm text-danger">
+                <p role="alert" className="mt-4 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-danger">
                   {formError}
                 </p>
               ) : null}
 
-              <div className="mt-6 flex flex-wrap items-center gap-3">
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 disabled:opacity-60"
-                >
+              <div className="mt-5 flex flex-wrap items-center gap-3">
+                <Button type="submit" disabled={submitting}>
                   {submitting ? "Saving…" : "Save issue"}
-                </button>
-                <button
-                  type="button"
-                  onClick={closeForm}
-                  className="rounded-lg border border-line px-4 py-2 text-sm font-semibold text-ink outline-none hover:bg-black/5 focus-visible:ring-2 focus-visible:ring-ink"
-                >
+                </Button>
+                <Button variant="secondary" onClick={closeForm}>
                   Cancel
-                </button>
+                </Button>
               </div>
             </form>
           )}
@@ -431,7 +414,7 @@ export default function MaintenancePage() {
       {canManage && (
         <>
           {actionError && (
-            <p role="alert" className="mb-4 rounded-lg border border-line bg-sidebar px-4 py-3 text-sm text-danger">
+            <p role="alert" className="mb-4 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-danger">
               {actionError}
             </p>
           )}
@@ -445,81 +428,87 @@ export default function MaintenancePage() {
           {!requests.loading && requests.error && (
             <div role="alert" className="rounded-xl border border-line bg-white p-6">
               <p className="text-sm text-danger">{requests.error}</p>
-              <button
-                type="button"
-                onClick={requests.reload}
-                className="mt-3 rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
-              >
+              <Button className="mt-3" onClick={requests.reload}>
                 Try again
-              </button>
+              </Button>
             </div>
           )}
 
           {!requests.loading && !requests.error && (
-            <div className="overflow-x-auto rounded-xl border border-line">
-              <table className="w-full text-left text-sm">
-                <thead className="bg-night text-white">
-                  <tr>
-                    <th scope="col" className="px-4 py-3 font-semibold">Issue</th>
-                    <th scope="col" className="px-4 py-3 font-semibold">Room</th>
-                    <th scope="col" className="px-4 py-3 font-semibold">Severity</th>
-                    <th scope="col" className="px-4 py-3 font-semibold">Status</th>
-                    <th scope="col" className="px-4 py-3 font-semibold">Room blocked</th>
-                    <th scope="col" className="px-4 py-3 font-semibold">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-line">
-                  {(requests.data ?? []).length === 0 ? (
+            <>
+              <p role="status" className="mb-2 text-sm text-ink-soft">
+                {stillOpen} of {rows.length} issues still need work
+              </p>
+              <div className={TABLE_WRAP}>
+                <table className={TABLE}>
+                  <thead className={THEAD}>
                     <tr>
-                      <td colSpan={6} className="px-4 py-6 text-center text-ink-soft">
-                        No maintenance issues yet.
-                      </td>
+                      <th scope="col" className={TH}>Issue</th>
+                      <th scope="col" className={TH}>Room</th>
+                      <th scope="col" className={TH}>Severity</th>
+                      <th scope="col" className={TH}>Status</th>
+                      <th scope="col" className={TH}>Block</th>
+                      <th scope="col" className={TH}>Actions</th>
                     </tr>
-                  ) : (
-                    (requests.data ?? []).map((item) => (
-                      <tr key={item.id}>
-                        <td className="px-4 py-3">
-                          <p className="font-semibold text-ink">{item.title}</p>
-                          {item.description ? (
-                            <p className="mt-0.5 text-ink-soft">{item.description}</p>
-                          ) : null}
-                        </td>
-                        <td className="px-4 py-3 text-ink-soft">{item.room?.roomNumber ?? "Common area"}</td>
-                        <td className="px-4 py-3">
-                          <Pill
-                            text={SEVERITY_LABELS[item.severity]}
-                            strong={item.severity === "HIGH" || item.severity === "CRITICAL"}
-                          />
-                        </td>
-                        <td className="px-4 py-3">
-                          <Pill text={STATUS_LABELS[item.status]} />
-                        </td>
-                        <td className="px-4 py-3 text-ink-soft">{describeBlock(item)}</td>
-                        <td className="px-4 py-3">
-                          {NEXT_ACTIONS[item.status].length === 0 ? (
-                            <span className="text-ink-soft">—</span>
-                          ) : (
-                            <div className="flex flex-wrap gap-2">
-                              {NEXT_ACTIONS[item.status].map((action) => (
-                                <button
-                                  key={action.to}
-                                  type="button"
-                                  disabled={busyId !== null}
-                                  onClick={() => handleStatus(item, action.to)}
-                                  className="rounded-lg border border-line px-3 py-1.5 text-sm font-semibold text-ink outline-none hover:bg-black/5 focus-visible:ring-2 focus-visible:ring-ink disabled:opacity-60"
-                                >
-                                  {busyId === item.id ? "Saving…" : action.label}
-                                </button>
-                              ))}
-                            </div>
-                          )}
+                  </thead>
+                  <tbody className={TBODY}>
+                    {rows.length === 0 ? (
+                      <tr>
+                        <td colSpan={6} className="px-4 py-8 text-center text-ink-soft">
+                          No maintenance issues yet.
                         </td>
                       </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
+                    ) : (
+                      rows.map((item) => (
+                        <tr key={item.id} className={isClosed(item) ? "bg-sidebar/50" : "hover:bg-sidebar"}>
+                          <td className={TD}>
+                            <p className="font-semibold text-ink">{item.title}</p>
+                            {item.description ? (
+                              <p className="mt-0.5 text-xs text-ink-soft">{item.description}</p>
+                            ) : null}
+                          </td>
+                          <td className={`${TD} whitespace-nowrap`}>
+                            {item.room ? (
+                              <RoomChip>{item.room.roomNumber}</RoomChip>
+                            ) : (
+                              <span className="text-ink-soft">Common area</span>
+                            )}
+                          </td>
+                          <td className={TD}>
+                            <SeverityBadge severity={item.severity} />
+                          </td>
+                          <td className={TD}>
+                            <MaintenanceStatusBadge status={item.status} />
+                          </td>
+                          <td className={`${TD} whitespace-nowrap`}>
+                            <BlockCell item={item} />
+                          </td>
+                          <td className={TD}>
+                            {NEXT_ACTIONS[item.status].length === 0 ? (
+                              <span className="text-ink-soft">—</span>
+                            ) : (
+                              <div className="flex gap-2">
+                                {NEXT_ACTIONS[item.status].map((action) => (
+                                  <Button
+                                    key={action.to}
+                                    size="sm"
+                                    variant={action.to === "CANCELLED" ? "danger" : "secondary"}
+                                    disabled={busyId !== null}
+                                    onClick={() => handleStatus(item, action.to)}
+                                  >
+                                    {busyId === item.id ? "Saving…" : action.label}
+                                  </Button>
+                                ))}
+                              </div>
+                            )}
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
         </>
       )}
