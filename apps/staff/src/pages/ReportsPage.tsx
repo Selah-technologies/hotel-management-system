@@ -20,7 +20,7 @@ export default function ReportsPage() {
             <li key={report.slug}>
               <Link
                 to={`/reports/${report.slug}`}
-                className="block rounded-xl border border-line bg-white p-6 outline-none hover:border-ink focus-visible:ring-2 focus-visible:ring-ink"
+                className="block rounded-xl border border-line bg-white p-5 outline-none transition-colors hover:border-ink hover:bg-sidebar focus-visible:ring-2 focus-visible:ring-ink"
               >
                 <h2 className="text-base font-semibold text-ink">{report.title}</h2>
                 <p className="mt-1 text-sm text-ink-soft">{report.description}</p>
