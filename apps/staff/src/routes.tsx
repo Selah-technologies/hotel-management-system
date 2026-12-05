@@ -4,6 +4,8 @@ import AppLayout from "./components/AppLayout";
 import DashboardPage from "./pages/DashboardPage";
 import GuestsPage from "./pages/GuestsPage";
 import HousekeepingPage from "./pages/HousekeepingPage";
+import InvoiceDetailPage from "./pages/InvoiceDetailPage";
+import InvoicesPage from "./pages/InvoicesPage";
 import LoginPage from "./pages/LoginPage";
 import MaintenancePage from "./pages/MaintenancePage";
 import NewReservationPage from "./pages/NewReservationPage";
@@ -34,7 +36,9 @@ export default function AppRoutes() {
           <Route path="/reservations" element={<ReservationsPage />} />
           <Route path="/reservations/new" element={<NewReservationPage />} />
           <Route path="/reservations/:id" element={<ReservationDetailPage />} />
-          <Route path="/stays" element={<StaysPage />} />
+                    <Route path="/stays" element={<StaysPage />} />
+          <Route path="/invoices" element={<InvoicesPage />} />
+          <Route path="/invoices/:id" element={<InvoiceDetailPage />} />
           <Route path="/guests" element={<GuestsPage />} />
           <Route path="/housekeeping" element={<HousekeepingPage />} />
           <Route path="/maintenance" element={<MaintenancePage />} />

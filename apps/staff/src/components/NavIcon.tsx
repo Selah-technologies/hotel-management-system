@@ -26,6 +26,12 @@ const ICONS: Record<string, ReactNode> = {
       <circle cx="7.5" cy="8.5" r="1" />
     </>
   ),
+    "/invoices": (
+    <>
+      <path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z" />
+      <path d="M9 8h6M9 12h6" />
+    </>
+  ),
   "/guests": (
     <>
       <circle cx="12" cy="8" r="4" />

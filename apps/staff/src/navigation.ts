@@ -12,7 +12,8 @@ export type NavItem = {
 export const NAV_ITEMS: NavItem[] = [
   { to: "/dashboard", label: "Dashboard" },
   { to: "/reservations", label: "Reservations", anyOf: ["reservations.view"] },
-  { to: "/stays", label: "Check-in / out", anyOf: ["stays.check_in"] },
+   { to: "/stays", label: "Check-in / out", anyOf: ["stays.check_in"] },
+  { to: "/invoices", label: "Invoices", anyOf: ["invoices.view"] },
   { to: "/guests", label: "Guests", anyOf: ["guests.view"] },
   { to: "/rooms", label: "Rooms", anyOf: ["rooms.view"] },
     { to: "/room-types", label: "Room types", anyOf: ["rooms.manage", "rates.manage"] },
