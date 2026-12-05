@@ -1,5 +1,6 @@
 import { USE_SAMPLE_DATA } from "../config";
-import { sampleGetInvoice, sampleListInvoices } from "../mocks/invoices";
+import { sampleAddCharge, sampleGetInvoice, sampleListInvoices, sampleRecordPayment } from "../mocks/invoices";
+import type { AddChargeInput, RecordPaymentInput } from "../types/invoiceInput";
 import type { Invoice } from "../types/invoices";
 import { api } from "./client";
 
@@ -23,4 +24,26 @@ export async function getInvoice(id: string): Promise<Invoice> {
     return sampleGetInvoice(id);
   }
   return api<Invoice>(`/staff/invoices/${id}`);
+}
+
+// POST /api/staff/stays/{id}/services (needs services.order, handbook Chapter 19).
+// The handbook path uses the STAY id. Our sample passes the invoice id. The body is ASSUMED.
+// The screen loads the invoice again afterwards, so the response is not used.
+export async function addCharge(invoiceId: string, input: AddChargeInput): Promise<void> {
+  if (USE_SAMPLE_DATA) {
+    await pause(300);
+    sampleAddCharge(invoiceId, input);
+    return;
+  }
+  await api<unknown>(`/staff/stays/${invoiceId}/services`, { method: "POST", body: JSON.stringify(input) });
+}
+
+// POST /api/staff/invoices/{id}/payments (needs payments.record). The body is ASSUMED.
+export async function recordPayment(invoiceId: string, input: RecordPaymentInput): Promise<void> {
+  if (USE_SAMPLE_DATA) {
+    await pause(300);
+    sampleRecordPayment(invoiceId, input);
+    return;
+  }
+  await api<unknown>(`/staff/invoices/${invoiceId}/payments`, { method: "POST", body: JSON.stringify(input) });
 }

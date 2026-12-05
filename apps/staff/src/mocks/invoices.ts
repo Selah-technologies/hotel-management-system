@@ -1,6 +1,9 @@
 import { ApiError } from "../api/client";
 import { daysFromTodayIso } from "../lib/today";
+import type { AddChargeInput, RecordPaymentInput } from "../types/invoiceInput";
 import type { Invoice, InvoiceItem, InvoiceStatus, Payment } from "../types/invoices";
+import { getCurrentUser } from "../auth/useAuth";
+import { sampleListServices } from "./services";
 import { sampleGetSettings } from "./settings";
 
 // SAMPLE DATA ONLY. Not real guests, amounts or invoice numbers. Every price is
@@ -19,7 +22,7 @@ type StoredInvoice = {
 
 const at = (daysAgo: number, time: string) => `${daysFromTodayIso(-daysAgo)}T${time}Z`;
 
-const store: StoredInvoice[] = [
+let store: StoredInvoice[] = [
   {
     id: "inv-1",
     invoiceNumber: "INV-SAMPLE-0001",
@@ -141,6 +144,80 @@ function build(stored: StoredInvoice): Invoice {
     balance: balance / 100,
     issuedAt: stored.issuedAt,
   };
+}
+let nextId = 100;
+const newId = (prefix: string) => `${prefix}-${nextId++}`;
+
+function findStored(id: string): StoredInvoice {
+  const found = store.find((item) => item.id === id);
+  if (!found) throw new ApiError(404, "NOT_FOUND", "Invoice not found.");
+  return found;
+}
+
+function replaceStored(changed: StoredInvoice) {
+  store = store.map((item) => (item.id === changed.id ? changed : item));
+}
+
+// Imitates "add a service charge": only while the guest is in the hotel, and the price is a
+// snapshot of the service's price now (handbook, Chapter 24). Error codes are ASSUMED.
+export function sampleAddCharge(invoiceId: string, input: AddChargeInput): Invoice {
+  const found = findStored(invoiceId);
+  if (found.status !== "DRAFT") {
+    throw new ApiError(409, "INVALID_STATE", "Charges can only be added while the guest is in the hotel.");
+  }
+  const service = sampleListServices().find((item) => item.id === input.serviceId);
+  if (!service || !service.isActive) {
+    throw new ApiError(422, "VALIDATION_ERROR", "Choose a service that is switched on.");
+  }
+  if (!Number.isInteger(input.quantity) || input.quantity < 1) {
+    throw new ApiError(422, "VALIDATION_ERROR", "The quantity must be 1 or more.");
+  }
+  const item: InvoiceItem = {
+    id: newId("item"),
+    type: "SERVICE",
+    description: service.name,
+    quantity: input.quantity,
+    unitPrice: service.price,
+    amount: (cents(service.price) * input.quantity) / 100,
+  };
+  const changed: StoredInvoice = { ...found, items: [...found.items, item] };
+  replaceStored(changed);
+  return build(changed);
+}
+
+// Imitates "record a payment": never edited later, always a positive amount, and an issued
+// invoice rejects a payment above the balance. The code OVERPAYMENT is ASSUMED.
+// Whether a draft may take a larger advance is TO BE CONFIRMED WITH HOTEL.
+export function sampleRecordPayment(invoiceId: string, input: RecordPaymentInput): Invoice {
+  const found = findStored(invoiceId);
+  const current = build(found);
+  if (current.status === "PAID" || current.status === "VOID") {
+    throw new ApiError(409, "INVALID_STATE", "This invoice can no longer take a payment.");
+  }
+  if (!(input.amount > 0)) {
+    throw new ApiError(422, "VALIDATION_ERROR", "The amount must be more than 0.");
+  }
+  if (current.status === "ISSUED" && cents(input.amount) > cents(current.balance)) {
+    throw new ApiError(
+      422,
+      "OVERPAYMENT",
+      `The payment is more than the balance due (${current.balance.toFixed(2)}).`,
+    );
+  }
+  const payment: Payment = {
+    id: newId("pay"),
+    type: "PAYMENT",
+    method: input.method,
+    status: "COMPLETED",
+    amount: input.amount,
+    reference: input.reference,
+    notes: input.notes,
+    paidAt: new Date().toISOString(),
+    receivedBy: { fullName: getCurrentUser()?.displayName ?? "Staff member" },
+  };
+  const changed: StoredInvoice = { ...found, payments: [...found.payments, payment] };
+  replaceStored(changed);
+  return build(changed);
 }
 
 export function sampleListInvoices(): Invoice[] {

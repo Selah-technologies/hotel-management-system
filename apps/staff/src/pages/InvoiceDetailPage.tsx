@@ -1,30 +1,37 @@
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import { Link, useParams } from "react-router";
 import { getInvoice } from "../api/invoices";
+import { hasAnyPermission } from "../auth/permissions";
+import { useAuth } from "../auth/useAuth";
+import AddChargeForm from "../components/AddChargeForm";
 import Button from "../components/Button";
 import { InvoiceStatusBadge } from "../components/InvoiceBadges";
 import PageHeader from "../components/PageHeader";
 import Panel from "../components/Panel";
+import PaymentForm from "../components/PaymentForm";
 import RoomChip from "../components/RoomChip";
 import SampleDataNotice from "../components/SampleDataNotice";
 import { TABLE, TABLE_WRAP, TBODY, TD, TH, THEAD } from "../components/tableStyles";
 import { useLoad } from "../hooks/useLoad";
 import { formatDateTime } from "../lib/formatDateTime";
 import { formatMoney } from "../lib/formatMoney";
-import type { PaymentMethod } from "../types/invoices";
+import { PAYMENT_METHOD_LABELS } from "../lib/paymentLabels";
 
-const METHOD_LABELS: Record<PaymentMethod, string> = {
-  CASH: "Cash",
-  CARD: "Card",
-  BANK_TRANSFER: "Bank transfer",
-  OTHER: "Other",
-};
+// Which form is open: none, the charge form or the payment form.
+type Editor = "charge" | "payment" | null;
 
 export default function InvoiceDetailPage() {
   const { id = "" } = useParams();
+  const { user } = useAuth();
   // useCallback keeps the same function between renders, so useLoad does not load forever.
   const load = useCallback(() => getInvoice(id), [id]);
   const { data: invoice, loading, error, reload } = useLoad(load);
+  const [editor, setEditor] = useState<Editor>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  // Convenience only: the backend decides who may add charges or record payments.
+  const canCharge = hasAnyPermission(user, ["services.order"]);
+  const canPay = hasAnyPermission(user, ["payments.record"]);
 
   const backLink = (
     <Link
@@ -62,6 +69,15 @@ export default function InvoiceDetailPage() {
 
   const isDraft = invoice.status === "DRAFT";
   const owing = invoice.status === "ISSUED" && invoice.balance > 0;
+  // Charges only while the guest is in the hotel. Payments until the invoice is paid or void.
+  const showChargeButton = canCharge && isDraft && editor === null;
+  const showPayButton = canPay && (isDraft || owing) && editor === null;
+
+  function finish(message: string) {
+    setEditor(null);
+    setNotice(message);
+    reload();
+  }
 
   return (
     <div>
@@ -69,8 +85,54 @@ export default function InvoiceDetailPage() {
       <PageHeader
         title={`Invoice ${invoice.invoiceNumber}`}
         description={`${invoice.guestName}, room ${invoice.roomNumber}`}
+        actions={
+          showChargeButton || showPayButton ? (
+            <div className="flex flex-wrap gap-2">
+              {showChargeButton && (
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    setNotice(null);
+                    setEditor("charge");
+                  }}
+                >
+                  Add charge
+                </Button>
+              )}
+              {showPayButton && (
+                <Button
+                  onClick={() => {
+                    setNotice(null);
+                    setEditor("payment");
+                  }}
+                >
+                  Record payment
+                </Button>
+              )}
+            </div>
+          ) : undefined
+        }
       />
       <SampleDataNotice />
+
+      {notice && (
+        <p role="status" className="mb-4 rounded-lg border border-line bg-sidebar px-4 py-3 text-sm text-ink">
+          {notice}
+        </p>
+      )}
+
+      {editor === "charge" && (
+        <AddChargeForm invoiceId={invoice.id} onDone={finish} onCancel={() => setEditor(null)} />
+      )}
+      {editor === "payment" && (
+        <PaymentForm
+          invoiceId={invoice.id}
+          status={invoice.status}
+          balance={invoice.balance}
+          onDone={finish}
+          onCancel={() => setEditor(null)}
+        />
+      )}
 
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <InvoiceStatusBadge status={invoice.status} />
@@ -179,7 +241,7 @@ export default function InvoiceDetailPage() {
                       <td className={`${TD} font-semibold ${payment.type === "REFUND" ? "text-danger" : "text-ink"}`}>
                         {payment.type === "REFUND" ? "Refund" : "Payment"}
                       </td>
-                      <td className={TD}>{METHOD_LABELS[payment.method]}</td>
+                      <td className={TD}>{PAYMENT_METHOD_LABELS[payment.method]}</td>
                       <td className={`${TD} text-ink-soft`}>{payment.reference ?? payment.notes ?? "—"}</td>
                       <td className={`${TD} text-ink-soft`}>{payment.receivedBy.fullName}</td>
                       <td className={`${TD} text-right tabular-nums`}>
