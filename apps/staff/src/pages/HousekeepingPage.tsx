@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { hasAnyPermission } from "../auth/permissions";
 import { useAuth } from "../auth/useAuth";
+import Button from "../components/Button";
 import PageHeader from "../components/PageHeader";
 import SampleDataNotice from "../components/SampleDataNotice";
 import TaskStatusBadge from "../components/TaskStatusBadge";
@@ -45,13 +46,9 @@ export default function HousekeepingPage() {
       {!loading && error && (
         <div role="alert" className="rounded-xl border border-line bg-white p-6">
           <p className="text-sm text-danger">{error}</p>
-          <button
-            type="button"
-            onClick={reload}
-            className="mt-3 rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
-          >
+          <Button className="mt-3" onClick={reload}>
             Try again
-          </button>
+          </Button>
         </div>
       )}
 
@@ -59,24 +56,19 @@ export default function HousekeepingPage() {
         <>
           <div className="mb-4 flex flex-wrap gap-2">
             {filterButtons.map((button) => (
-              <button
+              <Button
                 key={button.value}
-                type="button"
+                variant={filter === button.value ? "primary" : "secondary"}
                 aria-pressed={filter === button.value}
                 onClick={() => setFilter(button.value)}
-                className={`rounded-lg border px-4 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 ${
-                  filter === button.value
-                    ? "border-ink bg-ink font-semibold text-white"
-                    : "border-line bg-white text-ink hover:border-ink"
-                }`}
               >
                 {button.label} ({button.count})
-              </button>
+              </Button>
             ))}
           </div>
 
           {actionError && (
-            <p role="alert" className="mb-4 text-sm text-danger">
+            <p role="alert" className="mb-4 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-danger">
               {actionError}
             </p>
           )}
@@ -100,24 +92,22 @@ export default function HousekeepingPage() {
                   {task.notes ? <p className="mt-1 text-sm text-ink-soft">{task.notes}</p> : null}
 
                   {canUpdate && task.status === "PENDING" && (
-                    <button
-                      type="button"
+                    <Button
+                      className="mt-4 w-full"
                       disabled={busyId === task.id}
                       onClick={() => start(task.id)}
-                      className="mt-4 min-h-12 w-full rounded-lg bg-ink px-4 text-base font-semibold text-white outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 disabled:opacity-60"
                     >
                       {busyId === task.id ? "Saving…" : "Start cleaning"}
-                    </button>
+                    </Button>
                   )}
                   {canUpdate && task.status === "IN_PROGRESS" && (
-                    <button
-                      type="button"
+                    <Button
+                      className="mt-4 w-full"
                       disabled={busyId === task.id}
                       onClick={() => complete(task.id)}
-                      className="mt-4 min-h-12 w-full rounded-lg bg-ink px-4 text-base font-semibold text-white outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 disabled:opacity-60"
                     >
                       {busyId === task.id ? "Saving…" : "Mark as done"}
-                    </button>
+                    </Button>
                   )}
                 </li>
               ))}
