@@ -2,9 +2,13 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { useNavigate } from "react-router";
 import { api, ApiError } from "../api/client";
+import { ROLE_LABELS, STAFF_ROLES } from "../auth/standInUser";
+import { useAuth } from "../auth/useAuth";
+import { USE_SAMPLE_DATA } from "../config";
 
 export default function LoginPage() {
   const navigate = useNavigate();
+  const { signInAs } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -81,6 +85,30 @@ export default function LoginPage() {
             {submitting ? "Signing in…" : "Sign in"}
           </button>
         </form>
+
+        {USE_SAMPLE_DATA ? (
+          <div className="mt-6 border-t border-line pt-5">
+            <p className="text-sm font-semibold text-ink">Demo mode: no password needed</p>
+            <p className="mb-3 mt-1 text-sm text-ink-soft">
+              Sample data only. Pick a role to see what that person sees.
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              {STAFF_ROLES.map((role) => (
+                <button
+                  key={role}
+                  type="button"
+                  onClick={() => {
+                    signInAs(role);
+                    navigate("/dashboard", { replace: true });
+                  }}
+                  className="rounded-lg border border-line px-3 py-2 text-sm font-semibold text-ink outline-none hover:bg-black/5 focus-visible:ring-2 focus-visible:ring-ink"
+                >
+                  {ROLE_LABELS[role]}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : null}
       </div>
     </main>
   );

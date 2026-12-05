@@ -1,4 +1,4 @@
-import { STAND_IN_USER } from "../auth/standInUser";
+import { getCurrentUser } from "../auth/useAuth";
 import { USE_SAMPLE_DATA } from "../config";
 import { sampleCompleteTask, sampleListTasks, sampleStartTask } from "../mocks/housekeeping";
 import type { HousekeepingTask } from "../types/housekeeping";
@@ -10,7 +10,8 @@ const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 export async function listTasks(): Promise<HousekeepingTask[]> {
   if (USE_SAMPLE_DATA) {
     await pause(300);
-    return sampleListTasks(STAND_IN_USER);
+    const user = getCurrentUser();
+    return user ? sampleListTasks(user) : [];
   }
   return api<HousekeepingTask[]>("/staff/housekeeping/tasks");
 }
