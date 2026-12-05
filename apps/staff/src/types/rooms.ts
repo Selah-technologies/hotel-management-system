@@ -16,5 +16,6 @@ export type Room = {
   roomNumber: string;
   floor: number | null;
   status: RoomStatus;
-  roomType: { name: string };
+   roomType: { name: string };
+  notes?: string | null;
 };
