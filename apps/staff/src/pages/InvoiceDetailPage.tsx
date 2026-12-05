@@ -9,16 +9,18 @@ import { InvoiceStatusBadge } from "../components/InvoiceBadges";
 import PageHeader from "../components/PageHeader";
 import Panel from "../components/Panel";
 import PaymentForm from "../components/PaymentForm";
+import RefundForm from "../components/RefundForm";
 import RoomChip from "../components/RoomChip";
 import SampleDataNotice from "../components/SampleDataNotice";
 import { TABLE, TABLE_WRAP, TBODY, TD, TH, THEAD } from "../components/tableStyles";
 import { useLoad } from "../hooks/useLoad";
 import { formatDateTime } from "../lib/formatDateTime";
 import { formatMoney } from "../lib/formatMoney";
+import { netPaid } from "../lib/invoiceMath";
 import { PAYMENT_METHOD_LABELS } from "../lib/paymentLabels";
 
-// Which form is open: none, the charge form or the payment form.
-type Editor = "charge" | "payment" | null;
+// Which form is open: none, the charge form, the payment form or the refund form.
+type Editor = "charge" | "payment" | "refund" | null;
 
 export default function InvoiceDetailPage() {
   const { id = "" } = useParams();
@@ -29,9 +31,10 @@ export default function InvoiceDetailPage() {
   const [editor, setEditor] = useState<Editor>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
-  // Convenience only: the backend decides who may add charges or record payments.
+  // Convenience only: the backend decides who may add charges, record payments or refund.
   const canCharge = hasAnyPermission(user, ["services.order"]);
   const canPay = hasAnyPermission(user, ["payments.record"]);
+  const canRefund = hasAnyPermission(user, ["payments.refund"]);
 
   const backLink = (
     <Link
@@ -69,9 +72,17 @@ export default function InvoiceDetailPage() {
 
   const isDraft = invoice.status === "DRAFT";
   const owing = invoice.status === "ISSUED" && invoice.balance > 0;
+  const paidNet = netPaid(invoice.payments);
   // Charges only while the guest is in the hotel. Payments until the invoice is paid or void.
+  // A refund needs money that was paid and not given back.
   const showChargeButton = canCharge && isDraft && editor === null;
   const showPayButton = canPay && (isDraft || owing) && editor === null;
+  const showRefundButton = canRefund && invoice.status !== "VOID" && paidNet > 0 && editor === null;
+
+  function open(next: Editor) {
+    setNotice(null);
+    setEditor(next);
+  }
 
   function finish(message: string) {
     setEditor(null);
@@ -86,27 +97,17 @@ export default function InvoiceDetailPage() {
         title={`Invoice ${invoice.invoiceNumber}`}
         description={`${invoice.guestName}, room ${invoice.roomNumber}`}
         actions={
-          showChargeButton || showPayButton ? (
+          showChargeButton || showPayButton || showRefundButton ? (
             <div className="flex flex-wrap gap-2">
               {showChargeButton && (
-                <Button
-                  variant="secondary"
-                  onClick={() => {
-                    setNotice(null);
-                    setEditor("charge");
-                  }}
-                >
+                <Button variant="secondary" onClick={() => open("charge")}>
                   Add charge
                 </Button>
               )}
-              {showPayButton && (
-                <Button
-                  onClick={() => {
-                    setNotice(null);
-                    setEditor("payment");
-                  }}
-                >
-                  Record payment
+              {showPayButton && <Button onClick={() => open("payment")}>Record payment</Button>}
+              {showRefundButton && (
+                <Button variant="danger" className="border border-danger" onClick={() => open("refund")}>
+                  Refund
                 </Button>
               )}
             </div>
@@ -132,6 +133,9 @@ export default function InvoiceDetailPage() {
           onDone={finish}
           onCancel={() => setEditor(null)}
         />
+      )}
+      {editor === "refund" && (
+        <RefundForm invoiceId={invoice.id} maxRefund={paidNet} onDone={finish} onCancel={() => setEditor(null)} />
       )}
 
       <div className="mb-4 flex flex-wrap items-center gap-3">
@@ -214,7 +218,7 @@ export default function InvoiceDetailPage() {
       </div>
 
       <div className="mt-4">
-        <Panel title="Payments">
+        <Panel title="Payments and refunds">
           <div className={TABLE_WRAP}>
             <table className={TABLE}>
               <thead className={THEAD}>
@@ -222,8 +226,8 @@ export default function InvoiceDetailPage() {
                   <th scope="col" className={TH}>When</th>
                   <th scope="col" className={TH}>Type</th>
                   <th scope="col" className={TH}>Method</th>
-                  <th scope="col" className={TH}>Reference</th>
-                  <th scope="col" className={TH}>Received by</th>
+                  <th scope="col" className={TH}>Reference or reason</th>
+                  <th scope="col" className={TH}>Recorded by</th>
                   <th scope="col" className={`${TH} text-right`}>Amount</th>
                 </tr>
               </thead>

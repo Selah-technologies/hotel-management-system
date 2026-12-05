@@ -1,8 +1,9 @@
 import { ApiError } from "../api/client";
 import { daysFromTodayIso } from "../lib/today";
-import type { AddChargeInput, RecordPaymentInput } from "../types/invoiceInput";
+import type { AddChargeInput, RecordPaymentInput, RefundInput } from "../types/invoiceInput";
 import type { Invoice, InvoiceItem, InvoiceStatus, Payment } from "../types/invoices";
 import { getCurrentUser } from "../auth/useAuth";
+import { sampleAddAudit } from "./audit";
 import { sampleListServices } from "./services";
 import { sampleGetSettings } from "./settings";
 
@@ -180,7 +181,7 @@ export function sampleAddCharge(invoiceId: string, input: AddChargeInput): Invoi
     unitPrice: service.price,
     amount: (cents(service.price) * input.quantity) / 100,
   };
-  const changed: StoredInvoice = { ...found, items: [...found.items, item] };
+    const changed: StoredInvoice = { ...found, items: [...found.items, item] };
   replaceStored(changed);
   return build(changed);
 }
@@ -215,7 +216,64 @@ export function sampleRecordPayment(invoiceId: string, input: RecordPaymentInput
     paidAt: new Date().toISOString(),
     receivedBy: { fullName: getCurrentUser()?.displayName ?? "Staff member" },
   };
-  const changed: StoredInvoice = { ...found, payments: [...found.payments, payment] };
+    const changed: StoredInvoice = { ...found, payments: [...found.payments, payment] };
+  sampleAddAudit({
+    action: "payment.record",
+    entityType: "Invoice",
+    entityId: found.invoiceNumber,
+    actor: { fullName: payment.receivedBy.fullName },
+    before: null,
+    after: { amount: input.amount, method: input.method },
+  });
+  replaceStored(changed);
+  return build(changed);
+}
+
+// Imitates "record a refund" (handbook, Chapter 24): a new REFUND row, never more than the
+// amount actually paid, always with a reason, and it writes an audit entry.
+// The code REFUND_TOO_LARGE is ASSUMED. Who approves a refund is TO BE CONFIRMED WITH HOTEL.
+export function sampleRecordRefund(invoiceId: string, input: RefundInput): Invoice {
+  const found = findStored(invoiceId);
+  if (found.status === "VOID") {
+    throw new ApiError(409, "INVALID_STATE", "A void invoice cannot be refunded.");
+  }
+  if (input.reason.trim() === "") {
+    throw new ApiError(422, "VALIDATION_ERROR", "A refund needs a reason.");
+  }
+  if (!(input.amount > 0)) {
+    throw new ApiError(422, "VALIDATION_ERROR", "The amount must be more than 0.");
+  }
+  const netPaidCents = found.payments
+    .filter((item) => item.status === "COMPLETED")
+    .reduce((sum, item) => sum + (item.type === "PAYMENT" ? cents(item.amount) : -cents(item.amount)), 0);
+  if (cents(input.amount) > netPaidCents) {
+    throw new ApiError(
+      422,
+      "REFUND_TOO_LARGE",
+      `A refund cannot be more than the amount paid (${(netPaidCents / 100).toFixed(2)}).`,
+    );
+  }
+  const actorName = getCurrentUser()?.displayName ?? "Staff member";
+  const refund: Payment = {
+    id: newId("pay"),
+    type: "REFUND",
+    method: input.method,
+    status: "COMPLETED",
+    amount: input.amount,
+    reference: null,
+    notes: input.reason.trim(),
+    paidAt: new Date().toISOString(),
+    receivedBy: { fullName: actorName },
+  };
+  const changed: StoredInvoice = { ...found, payments: [...found.payments, refund] };
+  sampleAddAudit({
+    action: "payment.refund",
+    entityType: "Invoice",
+    entityId: found.invoiceNumber,
+    actor: { fullName: actorName },
+    before: null,
+    after: { amount: input.amount, reason: input.reason.trim() },
+  });
   replaceStored(changed);
   return build(changed);
 }

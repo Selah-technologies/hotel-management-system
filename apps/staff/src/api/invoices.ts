@@ -1,6 +1,12 @@
 import { USE_SAMPLE_DATA } from "../config";
-import { sampleAddCharge, sampleGetInvoice, sampleListInvoices, sampleRecordPayment } from "../mocks/invoices";
-import type { AddChargeInput, RecordPaymentInput } from "../types/invoiceInput";
+import {
+  sampleAddCharge,
+  sampleGetInvoice,
+  sampleListInvoices,
+  sampleRecordPayment,
+  sampleRecordRefund,
+} from "../mocks/invoices";
+import type { AddChargeInput, RecordPaymentInput, RefundInput } from "../types/invoiceInput";
 import type { Invoice } from "../types/invoices";
 import { api } from "./client";
 
@@ -46,4 +52,14 @@ export async function recordPayment(invoiceId: string, input: RecordPaymentInput
     return;
   }
   await api<unknown>(`/staff/invoices/${invoiceId}/payments`, { method: "POST", body: JSON.stringify(input) });
+}
+
+// POST /api/staff/invoices/{id}/refunds (needs payments.refund). The body is ASSUMED.
+export async function recordRefund(invoiceId: string, input: RefundInput): Promise<void> {
+  if (USE_SAMPLE_DATA) {
+    await pause(300);
+    sampleRecordRefund(invoiceId, input);
+    return;
+  }
+  await api<unknown>(`/staff/invoices/${invoiceId}/refunds`, { method: "POST", body: JSON.stringify(input) });
 }
