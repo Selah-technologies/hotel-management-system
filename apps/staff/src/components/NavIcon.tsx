@@ -18,7 +18,13 @@ const ICONS: Record<string, ReactNode> = {
       <path d="M3 10h18M8 3v4M16 3v4" />
     </>
   ),
-  "/stays": <path d="M4 12h12M12 8l4 4-4 4M20 5v14" />,
+    "/stays": <path d="M4 12h12M12 8l4 4-4 4M20 5v14" />,
+  "/room-types": (
+    <>
+      <path d="M3 12V4h8l10 10-8 8L3 12z" />
+      <circle cx="7.5" cy="8.5" r="1" />
+    </>
+  ),
   "/guests": (
     <>
       <circle cx="12" cy="8" r="4" />

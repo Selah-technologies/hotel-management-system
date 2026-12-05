@@ -15,6 +15,7 @@ export const NAV_ITEMS: NavItem[] = [
   { to: "/stays", label: "Check-in / out", anyOf: ["stays.check_in"] },
   { to: "/guests", label: "Guests", anyOf: ["guests.view"] },
   { to: "/rooms", label: "Rooms", anyOf: ["rooms.view"] },
+  { to: "/room-types", label: "Room types", anyOf: ["rooms.manage", "rates.manage"] },
   {
     to: "/housekeeping",
     label: "Housekeeping",
