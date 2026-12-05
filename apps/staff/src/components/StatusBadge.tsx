@@ -15,6 +15,11 @@ export function statusLabel(status: RoomStatus): string {
   return STATUS_STYLES[status].label;
 }
 
+// The colour pair for a room status, for screens that build their own small labels.
+export function statusClasses(status: RoomStatus): string {
+  return STATUS_STYLES[status].classes;
+}
+
 type StatusBadgeProps = {
   status: RoomStatus;
 };

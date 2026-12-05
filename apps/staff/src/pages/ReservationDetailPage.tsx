@@ -5,13 +5,16 @@ import { ApiError } from "../api/client";
 import { cancelReservation, getReservation } from "../api/reservations";
 import { hasAnyPermission } from "../auth/permissions";
 import { useAuth } from "../auth/useAuth";
+import Button from "../components/Button";
+import FormField, { fieldProps, INPUT_CLASS } from "../components/FormField";
 import PageHeader from "../components/PageHeader";
 import Panel from "../components/Panel";
 import ReservationStatusBadge from "../components/ReservationStatusBadge";
+import RoomChip from "../components/RoomChip";
 import SampleDataNotice from "../components/SampleDataNotice";
 import { useLoad } from "../hooks/useLoad";
 import { describeGuests } from "../lib/describeGuests";
-import { formatDate } from "../lib/formatDate";
+import { formatStayRange } from "../lib/formatStay";
 
 export default function ReservationDetailPage() {
   const { id = "" } = useParams();
@@ -28,7 +31,10 @@ export default function ReservationDetailPage() {
   const [actionError, setActionError] = useState<string | null>(null);
 
   const backLink = (
-    <Link to="/reservations" className="mb-4 inline-block text-sm text-ink underline">
+    <Link
+      to="/reservations"
+      className="mb-4 inline-block text-sm text-ink underline outline-none focus-visible:ring-2 focus-visible:ring-ink"
+    >
       Back to Reservations
     </Link>
   );
@@ -50,13 +56,9 @@ export default function ReservationDetailPage() {
         {backLink}
         <div role="alert" className="rounded-xl border border-line bg-white p-6">
           <p className="text-sm text-danger">{error ?? "Reservation not found."}</p>
-          <button
-            type="button"
-            onClick={reload}
-            className="mt-3 rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
-          >
+          <Button className="mt-3" onClick={reload}>
             Try again
-          </button>
+          </Button>
         </div>
       </div>
     );
@@ -90,6 +92,13 @@ export default function ReservationDetailPage() {
       <PageHeader
         title={`Reservation ${reservation.code}`}
         description={reservation.guest.fullName}
+        actions={
+          canCancel && !confirming ? (
+            <Button variant="danger" className="border border-danger" onClick={() => setConfirming(true)}>
+              Cancel reservation
+            </Button>
+          ) : undefined
+        }
       />
       <SampleDataNotice />
 
@@ -122,10 +131,10 @@ export default function ReservationDetailPage() {
         <Panel title="Rooms">
           <ul className="divide-y divide-line text-sm">
             {reservation.rooms.map((entry) => (
-              <li key={entry.room.roomNumber} className="flex justify-between gap-4 py-2">
-                <span className="font-semibold text-ink">Room {entry.room.roomNumber}</span>
+              <li key={entry.room.roomNumber} className="flex items-center justify-between gap-4 py-2">
+                <RoomChip>{entry.room.roomNumber}</RoomChip>
                 <span className="text-ink-soft">
-                  {formatDate(entry.checkInDate)} to {formatDate(entry.checkOutDate)}
+                  {formatStayRange(entry.checkInDate, entry.checkOutDate)}
                 </span>
               </li>
             ))}
@@ -133,62 +142,51 @@ export default function ReservationDetailPage() {
         </Panel>
       </div>
 
-      {canCancel && (
-        <div className="mt-4">
-          {!confirming ? (
-            <button
-              type="button"
-              onClick={() => setConfirming(true)}
-              className="rounded-lg border border-danger bg-white px-4 py-2 text-sm font-semibold text-danger outline-none focus-visible:ring-2 focus-visible:ring-danger focus-visible:ring-offset-2"
-            >
-              Cancel reservation
-            </button>
-          ) : (
-            <form onSubmit={handleCancel} className="rounded-xl border border-line bg-white p-6">
-              <h2 className="text-base font-semibold text-ink">Cancel this reservation?</h2>
-              <p className="mt-1 text-sm text-ink-soft">
-                Cancellation fees and refunds are not handled here yet (TO BE CONFIRMED WITH HOTEL).
-              </p>
-              <label htmlFor="reason" className="mt-4 block text-sm font-semibold text-ink">
-                Reason for cancelling
-              </label>
+      {canCancel && confirming && (
+        <form onSubmit={handleCancel} className="mt-4 max-w-2xl rounded-xl border border-red-300 bg-white p-5">
+          <h2 className="text-base font-semibold text-ink">Cancel this reservation?</h2>
+          <p className="mt-1 text-sm text-ink-soft">
+            Cancellation fees and refunds are not handled here yet (TO BE CONFIRMED WITH HOTEL).
+          </p>
+          <div className="mt-4">
+            <FormField id="reason" label="Reason for cancelling">
               <textarea
-                id="reason"
+                {...fieldProps("reason")}
                 rows={3}
                 required
                 autoFocus
                 value={reason}
                 onChange={(event) => setReason(event.target.value)}
-                className="mt-1 block w-full rounded-lg border border-line px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ink"
+                className={INPUT_CLASS}
               />
-              {actionError && (
-                <p role="alert" className="mt-3 text-sm text-danger">
-                  {actionError}
-                </p>
-              )}
-              <div className="mt-4 flex flex-wrap gap-3">
-                <button
-                  type="submit"
-                  disabled={saving || reason.trim() === ""}
-                  className="rounded-lg bg-danger px-4 py-2 text-sm font-semibold text-white outline-none focus-visible:ring-2 focus-visible:ring-danger focus-visible:ring-offset-2 disabled:opacity-60"
-                >
-                  {saving ? "Cancelling…" : "Confirm cancellation"}
-                </button>
-                <button
-                  type="button"
-                  disabled={saving}
-                  onClick={() => {
-                    setConfirming(false);
-                    setActionError(null);
-                  }}
-                  className="rounded-lg border border-line bg-white px-4 py-2 text-sm text-ink outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
-                >
-                  Keep reservation
-                </button>
-              </div>
-            </form>
+            </FormField>
+          </div>
+          {actionError && (
+            <p role="alert" className="mt-3 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-danger">
+              {actionError}
+            </p>
           )}
-        </div>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <Button
+              type="submit"
+              variant="danger"
+              className="border border-danger"
+              disabled={saving || reason.trim() === ""}
+            >
+              {saving ? "Cancelling…" : "Confirm cancellation"}
+            </Button>
+            <Button
+              variant="secondary"
+              disabled={saving}
+              onClick={() => {
+                setConfirming(false);
+                setActionError(null);
+              }}
+            >
+              Keep reservation
+            </Button>
+          </div>
+        </form>
       )}
     </div>
   );

@@ -1,5 +1,6 @@
 import { ApiError } from "../api/client";
 import type { CreateReservationInput, Reservation, ReservationRoom } from "../types/reservations";
+import { sampleIsRoomBlocked } from "./maintenance";
 import { sampleListRooms } from "./rooms";
 
 // SAMPLE DATA ONLY. Not the hotel's real guests, codes or rooms.
@@ -67,9 +68,29 @@ export function sampleSetStatus(id: string, status: Reservation["status"]): void
 // Statuses that still hold a room (cancelled, no-show and checked-out ones do not).
 const ACTIVE_STATUSES: Reservation["status"][] = ["PENDING", "CONFIRMED", "CHECKED_IN"];
 
-// Imitates the backend: BR-04 (check-out after check-in) and BR-01 (no overlapping bookings).
-// The overlap test is the one in the handbook's SQL: the old booking starts before the new
-// one ends AND ends after the new one starts. Same-day turnover is allowed.
+// Active reservations for a room that overlap the given dates (no end date = open-ended).
+// Same test as the handbook's "reservations affected by a block" SQL.
+export function sampleReservationsOverlapping(
+  roomNumber: string,
+  from: string,
+  until: string | null,
+): Reservation[] {
+  const end = until ?? "9999-12-31";
+  return store.filter(
+    (item) =>
+      ACTIVE_STATUSES.includes(item.status) &&
+      item.rooms.some(
+        (entry) =>
+          entry.room.roomNumber === roomNumber &&
+          entry.checkInDate < end &&
+          entry.checkOutDate > from,
+      ),
+  );
+}
+
+// Imitates the backend: BR-04 (check-out after check-in), BR-01 (no overlapping bookings)
+// and BR-02 (no booking on dates blocked for maintenance).
+// The overlap test is the one in the handbook's SQL. Same-day turnover is allowed.
 // The error code names and the CONFIRMED status of a new booking are ASSUMED.
 export function sampleCreate(input: CreateReservationInput): Reservation {
   if (input.checkOutDate <= input.checkInDate) {
@@ -93,6 +114,13 @@ export function sampleCreate(input: CreateReservationInput): Reservation {
       409,
       "ROOM_UNAVAILABLE",
       `Room ${chosenRoom.roomNumber} is already booked for these dates.`,
+    );
+  }
+  if (sampleIsRoomBlocked(chosenRoom.roomNumber, input.checkInDate, input.checkOutDate)) {
+    throw new ApiError(
+      409,
+      "ROOM_UNAVAILABLE",
+      `Room ${chosenRoom.roomNumber} is blocked for maintenance on these dates.`,
     );
   }
 
