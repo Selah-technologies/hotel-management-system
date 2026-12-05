@@ -90,3 +90,28 @@ Search the code for `TO BE CONFIRMED` to see every place.
 ## Git conventions
 
 Branch from `develop` as `feature/<task>`, open a pull request into `develop`, get a review. Commit messages look like `type(scope): summary (requirement id)`, for example `feat(staff): add audit log screen with sample data (FR-25)`.
+## Screens by role
+
+| Screen | Admin | Manager | Receptionist | Housekeeping |
+|---|---|---|---|---|
+| Dashboard, Reservations, Check-in/out, Guests | yes | yes | yes | no |
+| Rooms (add, edit) | yes | view | view | no |
+| Room types and rates | yes | yes | no | no |
+| Services (catalog) | yes | yes | no | no |
+| Invoices (view) | yes | yes | yes | no |
+| Add charge, record payment | yes | no | yes | no |
+| Refund | yes | yes | no | no |
+| Housekeeping | yes | yes | yes | own rooms |
+| Maintenance | yes | full list | report | report |
+| Reports | yes | yes | no | no |
+| Users, Settings, Audit log | yes | no | no | no |
+
+This table is the screens' convenience view. The backend enforces the real rules. Rows marked "view" or "yes" can differ slightly from the permission matrix in `src/auth/standInUser.ts`, which is the source of truth for this app.
+
+## Money screens (sample data)
+
+- A payment or refund is a new row. Nothing already recorded is edited or deleted.
+- A refund needs a reason and cannot be more than the amount paid.
+- Payments and refunds also write rows in the Audit log (sample mode shows them straight away).
+- Invoice paths, request bodies, error codes and audit action names are ASSUMED, TO BE CONFIRMED WITH MEMBER 2.
+- Tax rate, who approves refunds and the payment methods are TO BE CONFIRMED WITH HOTEL.
