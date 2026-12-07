@@ -98,6 +98,15 @@ export const SAMPLE_AUDIT: AuditEntry[] = [
   },
 ];
 
+// Entries added while the app runs (a payment, a refund), so the Audit log screen agrees.
+// The action names are ASSUMED. TO BE CONFIRMED WITH MEMBER 2.
+const extra: AuditEntry[] = [];
+let nextAuditId = 100;
+
+export function sampleAddAudit(entry: Omit<AuditEntry, "id" | "createdAt">): void {
+  extra.unshift({ ...entry, id: `audit-${nextAuditId++}`, createdAt: new Date().toISOString() });
+}
+
 export function sampleListAudit(): AuditEntry[] {
-  return SAMPLE_AUDIT;
+  return [...extra, ...SAMPLE_AUDIT];
 }
