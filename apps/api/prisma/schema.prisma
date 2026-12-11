@@ -6,3 +6,119 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+enum Role {
+  SUPER_ADMIN
+  MANAGER
+  FRONT_DESK
+}
+
+enum RoomStatus {
+  AVAILABLE
+  OCCUPIED
+  MAINTENANCE
+}
+
+enum ReservationStatus {
+  CONFIRMED
+  CHECKED_IN
+  CHECKED_OUT
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  REFUNDED
+}
+
+model Hotel {
+  id        String   @id @default(uuid())
+  name      String
+  address   String
+  createdAt DateTime @default(now())
+
+  users        User[]
+  roomTypes    RoomType[]
+  rooms        Room[]
+  reservations Reservation[]
+}
+
+model User {
+  id           String   @id @default(uuid())
+  hotelId      String
+  hotel        Hotel    @relation(fields: [hotelId], references: [id])
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role
+  createdAt    DateTime @default(now())
+
+  @@index([hotelId])
+}
+
+model RoomType {
+  id        String  @id @default(uuid())
+  hotelId   String
+  hotel     Hotel   @relation(fields: [hotelId], references: [id])
+  name      String
+  basePrice Decimal @db.Decimal(10, 2)
+  capacity  Int
+
+  rooms Room[]
+
+  @@index([hotelId])
+}
+
+model Room {
+  id         String     @id @default(uuid())
+  hotelId    String
+  hotel      Hotel      @relation(fields: [hotelId], references: [id])
+  roomTypeId String
+  roomType   RoomType   @relation(fields: [roomTypeId], references: [id])
+  roomNumber String
+  status     RoomStatus @default(AVAILABLE)
+
+  reservations Reservation[]
+
+  @@unique([hotelId, roomNumber])
+  @@index([hotelId])
+}
+
+model Guest {
+  id    String @id @default(uuid())
+  name  String
+  email String
+  phone String
+
+  reservations Reservation[]
+}
+
+model Reservation {
+  id        String            @id @default(uuid())
+  hotelId   String
+  hotel     Hotel             @relation(fields: [hotelId], references: [id])
+  roomId    String
+  room      Room              @relation(fields: [roomId], references: [id])
+  guestId   String
+  guest     Guest             @relation(fields: [guestId], references: [id])
+  checkIn   DateTime
+  checkOut  DateTime
+  status    ReservationStatus @default(CONFIRMED)
+  createdAt DateTime          @default(now())
+
+  payments Payment[]
+
+  @@index([hotelId])
+  @@index([roomId, checkIn, checkOut])
+}
+
+model Payment {
+  id            String        @id @default(uuid())
+  reservationId String
+  reservation   Reservation   @relation(fields: [reservationId], references: [id])
+  amount        Decimal       @db.Decimal(10, 2)
+  method        String
+  status        PaymentStatus @default(PENDING)
+  createdAt     DateTime      @default(now())
+}
