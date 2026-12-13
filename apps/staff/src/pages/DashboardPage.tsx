@@ -54,7 +54,8 @@ const ROOM_BAR_COLORS: Record<Room["status"], string> = {
 
 // How many rows each short list shows before "and N more".
 const FRONT_DESK_ROWS = 5;
-const CLEANING_ROWS = 3;
+const CLEANING_ROWS = 3; // beside other panels
+const MY_TASKS_ROWS = 6; // STEP 57: the cleaner's main list gets more room
 
 // A small label with a dot, used only for a problem such as "Not ready: Dirty".
 function IndicatorPill({ className, children }: { className: string; children: ReactNode }) {
@@ -196,6 +197,11 @@ export default function DashboardPage() {
   const canCheckIn = hasAnyPermission(user, ["stays.check_in"]);
   const canCheckOut = hasAnyPermission(user, ["stays.check_out"]);
 
+  // STEP 57: the layout follows the person's job. Permissions alone cannot say it, because
+  // an Admin also has the check-in permission. This only decides what is shown first.
+  // The permission checks above still decide who can press which button.
+  const showFrontDesk = canSeeReservations && user?.role === "RECEPTIONIST";
+
   // Hooks cannot be called "only sometimes", so each loader itself decides whether to ask.
   // useCallback keeps each loader the same function between renders.
   const loadArrivals = useCallback(
@@ -257,6 +263,14 @@ export default function DashboardPage() {
   const knownTotal = ROOM_STATUSES.reduce((sum, status) => sum + roomCount(status), 0);
   const otherCount = roomTotal - knownTotal; // should always be 0; shown if it is not
 
+  // STEP 57: the cleaner's list is the main block, so it shows the count and more rows.
+  const cleaningRows = canSeeAllTasks ? CLEANING_ROWS : MY_TASKS_ROWS;
+  const cleaningTitle = canSeeAllTasks
+    ? "Rooms to clean"
+    : tasks.data === null
+      ? "My cleaning tasks"
+      : `My cleaning tasks (${openTasks.length})`;
+
   // A hint worked out from room statuses. The handbook rule is that check-in needs the room to be
   // AVAILABLE (error ROOM_NOT_READY), but the backend always decides. No rooms permission, no hint.
   // It shows only when there is a problem, so a normal row stays quiet.
@@ -295,9 +309,10 @@ export default function DashboardPage() {
       to: frontDeskLink,
     });
   }
-  if (canSeeTasks) {
+  // STEP 57: a cleaner has no card here. The list below already shows their count in its title.
+  if (canSeeAllTasks) {
     kpis.push({
-      label: canSeeAllTasks ? "Rooms to clean" : "My cleaning tasks",
+      label: "Rooms to clean",
       ...statValue(tasks, (items) => items.filter(isOpenTask).length),
       tone: "orange",
       icon: "/housekeeping",
@@ -327,6 +342,29 @@ export default function DashboardPage() {
     ? { label: "Check out", variant: "secondary", onClick: (id) => void run(id, checkOut) }
     : undefined;
 
+  // STEP 57: the overdue strip sits at the top for every role that can see reservations,
+  // and only appears when someone is overdue.
+  const overdueStrip =
+    canSeeReservations && overdue.length > 0 ? (
+      <section className="mb-4 rounded-lg border border-red-300 bg-red-50 p-3">
+        <h2 className="text-sm font-semibold text-danger">Overdue check-outs ({overdue.length})</h2>
+        <ReservationRows
+          state={inHouse}
+          items={overdue}
+          emptyText="No overdue check-outs."
+          detail={(item) => `Was due ${formatDate(latestCheckOut(item.rooms))}`}
+          urgent
+          action={checkOutAction}
+          busyId={busyId}
+        />
+      </section>
+    ) : null;
+
+  // STEP 57: beside the Front desk the two panels stack. Without it they sit side by side.
+  const sidePanelsClass = showFrontDesk
+    ? "space-y-4"
+    : `grid gap-4 lg:col-span-2 ${canSeeRooms && canSeeTasks ? "lg:grid-cols-2" : ""}`;
+
   return (
     <div>
       <PageHeader title="Dashboard" description="What needs doing today." />
@@ -337,6 +375,8 @@ export default function DashboardPage() {
           {actionError}
         </p>
       )}
+
+      {overdueStrip}
 
       {kpis.length > 0 && (
         <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -356,7 +396,7 @@ export default function DashboardPage() {
 
       {/* Two halves. Their edges line up with the 2nd/3rd edge of the four cards above. */}
       <div className="grid items-start gap-4 lg:grid-cols-2">
-        {canSeeReservations && (
+        {showFrontDesk && (
           <Panel
             title="Front desk"
             action={
@@ -368,23 +408,6 @@ export default function DashboardPage() {
             }
           >
             <div className="space-y-4">
-              {overdue.length > 0 && (
-                <section className="rounded-lg border border-red-300 bg-red-50 p-3">
-                  <h3 className="text-sm font-semibold text-danger">
-                    Overdue check-outs ({overdue.length})
-                  </h3>
-                  <ReservationRows
-                    state={inHouse}
-                    items={overdue}
-                    emptyText="No overdue check-outs."
-                    detail={(item) => `Was due ${formatDate(latestCheckOut(item.rooms))}`}
-                    urgent
-                    action={checkOutAction}
-                    busyId={busyId}
-                  />
-                </section>
-              )}
-
               <div role="group" aria-label="Front desk list" className="flex flex-wrap gap-2">
                 <TabButton
                   label="Arriving"
@@ -424,7 +447,7 @@ export default function DashboardPage() {
         )}
 
         {(canSeeRooms || canSeeTasks) && (
-          <div className={`space-y-4 ${canSeeReservations ? "" : "lg:col-span-2"}`}>
+          <div className={sidePanelsClass}>
             {canSeeRooms && (
               <Panel
                 title="Rooms by status"
@@ -484,10 +507,10 @@ export default function DashboardPage() {
 
             {canSeeTasks && (
               <Panel
-                title={canSeeAllTasks ? "Rooms to clean" : "My cleaning tasks"}
+                title={cleaningTitle}
                 action={
                   <ButtonLink to="/housekeeping" variant="secondary" size="sm">
-                    Open housekeeping
+                    {canSeeAllTasks ? "Open housekeeping" : "Open all my tasks"}
                   </ButtonLink>
                 }
               >
@@ -499,7 +522,7 @@ export default function DashboardPage() {
                   <p className="text-sm text-ink-soft">Nothing to clean right now.</p>
                 ) : (
                   <ul className="divide-y divide-line">
-                    {openTasks.slice(0, CLEANING_ROWS).map((task) => (
+                    {openTasks.slice(0, cleaningRows).map((task) => (
                       <li key={task.id} className="flex items-center gap-3 py-2">
                         <RoomChip>{task.room.roomNumber}</RoomChip>
                         <span className="flex-1 text-sm text-ink-soft">
@@ -508,9 +531,9 @@ export default function DashboardPage() {
                         <TaskStatusBadge status={task.status} />
                       </li>
                     ))}
-                    {openTasks.length > CLEANING_ROWS && (
+                    {openTasks.length > cleaningRows && (
                       <li className="pt-2 text-xs text-ink-soft">
-                        and {openTasks.length - CLEANING_ROWS} more
+                        and {openTasks.length - cleaningRows} more
                       </li>
                     )}
                   </ul>
