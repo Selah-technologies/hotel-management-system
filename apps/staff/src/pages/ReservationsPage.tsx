@@ -16,6 +16,7 @@ import { describeNights, formatStayRange } from "../lib/formatStay";
 import { latestCheckOut } from "../lib/stayDates";
 import { RESERVATION_STATUSES } from "../types/reservations";
 import type { ReservationRoom, ReservationStatus } from "../types/reservations";
+import EmptyState from "../components/EmptyState";
 
 // A reservation can have several rooms with their own dates: show the earliest check-in
 // and the latest check-out. "YYYY-MM-DD" strings sort correctly as plain text.
@@ -133,7 +134,12 @@ export default function ReservationsPage() {
                 {visible.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="px-4 py-8 text-center text-ink-soft">
-                      <p>No reservations match your search.</p>
+                      <EmptyState
+  title={filtering ? "No reservations match your search." : "No reservations yet."}
+  hint={filtering ? "Try a different search or clear the filters." : "New reservations appear here."}
+>
+  {!filtering && canCreate ? <ButtonLink to="/reservations/new">New reservation</ButtonLink> : null}
+</EmptyState>
                       {filtering && (
                         <Button
                           variant="secondary"

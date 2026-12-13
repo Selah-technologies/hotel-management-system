@@ -7,6 +7,7 @@ import SampleDataNotice from "../components/SampleDataNotice";
 import { TABLE, TABLE_WRAP, TBODY, TD, TH, THEAD } from "../components/tableStyles";
 import { useLoad } from "../hooks/useLoad";
 import { formatDateTime } from "../lib/formatDateTime";
+import EmptyState from "../components/EmptyState";
 
 // The saved "before" or "after" values as readable text. Empty means there was nothing.
 function describeJson(value: Record<string, unknown> | null): string {
@@ -117,7 +118,10 @@ export default function AuditPage() {
                 {visible.length === 0 ? (
                   <tr>
                     <td colSpan={5} className="px-4 py-8 text-center text-ink-soft">
-                      <p>{filtered ? "No entries match your search." : "No entries yet."}</p>
+                      <EmptyState
+  title={filtered ? "No entries match your filters." : "No entries yet."}
+  hint={filtered ? "Try fewer filters." : "Payments, refunds and other actions appear here."}
+/>
                       {filtered && (
                         <Button variant="secondary" size="sm" className="mt-3" onClick={clearFilters}>
                           Clear filters
