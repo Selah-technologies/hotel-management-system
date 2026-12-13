@@ -101,7 +101,7 @@ function Section({
                   <div className="min-w-0">
                     <Link
                       to={`/reservations/${item.id}`}
-                      className="block truncate font-semibold text-ink outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ink"
+                      className="block truncate font-semibold text-ink outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand"
                     >
                       {item.guest.fullName}
                     </Link>

@@ -82,7 +82,7 @@ export default function CancellationsReport() {
                     {canOpen ? (
                       <Link
                         to={`/reservations/${item.id}`}
-                        className="underline outline-none focus-visible:ring-2 focus-visible:ring-ink"
+                        className="underline outline-none focus-visible:ring-2 focus-visible:ring-brand"
                       >
                         {item.code}
                       </Link>

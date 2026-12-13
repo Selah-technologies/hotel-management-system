@@ -42,7 +42,7 @@ export default function AppLayout() {
       <aside className="flex flex-col border-b border-line bg-sidebar md:w-56 md:shrink-0 md:border-b-0 md:border-r">
         <div className="flex h-14 items-center justify-between border-b border-line px-4">
                    <div className="flex min-w-0 items-center gap-2.5">
-            <LogoMark className="size-8 shrink-0 text-ink" />
+                        <LogoMark className="size-8 shrink-0 text-brand" />
             <div className="min-w-0 leading-tight">
               <p className="truncate text-sm font-semibold text-ink">{HOTEL_SHORT_NAME}</p>
               <p className="text-xs text-ink-soft">Staff</p>
@@ -70,9 +70,9 @@ export default function AppLayout() {
                   to={item.to}
                   onClick={() => setMenuOpen(false)}
                   className={({ isActive }) =>
-                    `flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 ${
+                    `flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 ${
                       isActive
-                        ? "bg-ink font-semibold text-white"
+                        ? "bg-brand font-semibold text-white"
                         : "text-ink-soft hover:bg-black/5 hover:text-ink"
                     }`
                   }
@@ -105,7 +105,7 @@ export default function AppLayout() {
                   onChange={(event) => {
                     if (isStaffRole(event.target.value)) signInAs(event.target.value);
                   }}
-                  className="rounded-lg border border-line bg-white px-2 py-1.5 text-sm text-ink outline-none focus-visible:ring-2 focus-visible:ring-ink"
+                  className="rounded-lg border border-line bg-white px-2 py-1.5 text-sm text-ink outline-none focus-visible:ring-2 focus-visible:ring-brand"
                 >
                   {STAFF_ROLES.map((role) => (
                     <option key={role} value={role}>
@@ -117,7 +117,7 @@ export default function AppLayout() {
               <button
                 type="button"
                 onClick={signOut}
-                className="rounded-lg border border-line px-3 py-1.5 text-sm font-semibold text-ink outline-none hover:bg-black/5 focus-visible:ring-2 focus-visible:ring-ink"
+                className="rounded-lg border border-line px-3 py-1.5 text-sm font-semibold text-ink outline-none hover:bg-black/5 focus-visible:ring-2 focus-visible:ring-brand"
               >
                 Sign out
               </button>

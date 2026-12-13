@@ -39,7 +39,7 @@ export default function InvoiceDetailPage() {
   const backLink = (
     <Link
       to="/invoices"
-      className="mb-4 inline-block text-sm text-ink underline outline-none focus-visible:ring-2 focus-visible:ring-ink"
+      className="mb-4 inline-block text-sm text-ink underline outline-none focus-visible:ring-2 focus-visible:ring-brand"
     >
       Back to Invoices
     </Link>

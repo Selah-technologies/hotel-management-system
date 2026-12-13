@@ -165,7 +165,7 @@ export default function ReservationsPage() {
                         <td className={TD}>
                           <Link
                             to={`/reservations/${item.id}`}
-                            className="font-semibold text-ink outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ink"
+                            className="font-semibold text-ink outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand"
                           >
                             {item.code}
                           </Link>

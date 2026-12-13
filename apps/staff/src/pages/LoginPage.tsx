@@ -39,7 +39,7 @@ export default function LoginPage() {
     <main className="grid min-h-screen place-items-center bg-sidebar px-4">
       <div className="w-full max-w-sm rounded-xl border border-line bg-white p-8">
                <div className="mb-6 flex flex-col items-center text-center">
-          <LogoMark className="mb-3 size-14 text-ink" />
+                    <LogoMark className="mb-3 size-14 text-brand" />
           <p className="text-sm font-semibold text-ink">{HOTEL_NAME}</p>
           <h1 className="mt-1 text-xl font-bold text-ink">Staff sign in</h1>
         </div>
@@ -55,7 +55,7 @@ export default function LoginPage() {
             required
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            className="mb-4 mt-1 block w-full rounded-lg border border-line px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ink"
+            className="mb-4 mt-1 block w-full rounded-lg border border-line px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-brand"
           />
 
           <label htmlFor="password" className="block text-sm font-semibold text-ink">
@@ -68,7 +68,7 @@ export default function LoginPage() {
             required
             value={password}
             onChange={(event) => setPassword(event.target.value)}
-            className="mb-4 mt-1 block w-full rounded-lg border border-line px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ink"
+            className="mb-4 mt-1 block w-full rounded-lg border border-line px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-brand"
           />
 
           {error ? (
@@ -80,7 +80,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 disabled:opacity-60"
+            className="w-full rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:opacity-60"
           >
             {submitting ? "Signing in…" : "Sign in"}
           </button>
@@ -101,7 +101,7 @@ export default function LoginPage() {
                     signInAs(role);
                     navigate("/dashboard", { replace: true });
                   }}
-                  className="rounded-lg border border-line px-3 py-2 text-sm font-semibold text-ink outline-none hover:bg-black/5 focus-visible:ring-2 focus-visible:ring-ink"
+                  className="rounded-lg border border-line px-3 py-2 text-sm font-semibold text-ink outline-none hover:bg-black/5 focus-visible:ring-2 focus-visible:ring-brand"
                 >
                   {ROLE_LABELS[role]}
                 </button>

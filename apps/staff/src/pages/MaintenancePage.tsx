@@ -254,7 +254,7 @@ export default function MaintenancePage() {
                 <li key={item.id}>
                   <Link
                     to={`/reservations/${item.id}`}
-                    className="font-semibold underline outline-none focus-visible:ring-2 focus-visible:ring-ink"
+                    className="font-semibold underline outline-none focus-visible:ring-2 focus-visible:ring-brand"
                   >
                     {item.code}
                   </Link>{" "}
