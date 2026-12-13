@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router";
 import { isStaffRole, ROLE_LABELS, STAFF_ROLES } from "../auth/standInUser";
 import { useAuth } from "../auth/useAuth";
-import { findNavItem, visibleNavItems } from "../navigation";
 import { HOTEL_NAME, HOTEL_SHORT_NAME } from "../config";
+import { findNavItem, navSections } from "../navigation";
 import { LogoMark } from "./Logo";
 import NavIcon from "./NavIcon";
 
@@ -20,12 +20,11 @@ function formatToday(): string {
 export default function AppLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
   const { user, signInAs, signOut } = useAuth();
-  const navItems = visibleNavItems(user);
+  const sections = navSections(user);
   const { pathname } = useLocation();
   const current = findNavItem(pathname);
 
-  // The browser tab shows the page name, for example "Guests · HMS Staff".
-   // The browser tab shows the page name, for example "Guests · Marsilen International Hotel".
+  // The browser tab shows the page name, for example "Guests · Marsilen International Hotel".
   useEffect(() => {
     document.title = current ? `${current.label} · ${HOTEL_NAME}` : HOTEL_NAME;
   }, [current]);
@@ -41,8 +40,8 @@ export default function AppLayout() {
 
       <aside className="flex flex-col border-b border-line bg-sidebar md:w-56 md:shrink-0 md:border-b-0 md:border-r">
         <div className="flex h-14 items-center justify-between border-b border-line px-4">
-                   <div className="flex min-w-0 items-center gap-2.5">
-                        <LogoMark className="size-8 shrink-0 text-brand" />
+          <div className="flex min-w-0 items-center gap-2.5">
+            <LogoMark className="size-8 shrink-0 text-brand" />
             <div className="min-w-0 leading-tight">
               <p className="truncate text-sm font-semibold text-ink">{HOTEL_SHORT_NAME}</p>
               <p className="text-xs text-ink-soft">Staff</p>
@@ -63,26 +62,33 @@ export default function AppLayout() {
           aria-label="Main"
           className={`${menuOpen ? "block" : "hidden"} flex-1 p-2 md:block`}
         >
-          <ul className="space-y-0.5">
-            {navItems.map((item) => (
-              <li key={item.to}>
-                <NavLink
-                  to={item.to}
-                  onClick={() => setMenuOpen(false)}
-                  className={({ isActive }) =>
-                    `flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 ${
-                      isActive
-                        ? "bg-brand font-semibold text-white"
-                        : "text-ink-soft hover:bg-black/5 hover:text-ink"
-                    }`
-                  }
-                >
-                  <NavIcon to={item.to} />
-                  {item.label}
-                </NavLink>
-              </li>
-            ))}
-          </ul>
+          {sections.map((section, index) => (
+            <div key={section.heading ?? "top"} className={index === 0 ? "" : "mt-4"}>
+              {section.heading ? (
+                <p className="mb-1 px-3 text-xs font-semibold text-ink-soft">{section.heading}</p>
+              ) : null}
+              <ul className="space-y-0.5">
+                {section.items.map((item) => (
+                  <li key={item.to}>
+                    <NavLink
+                      to={item.to}
+                      onClick={() => setMenuOpen(false)}
+                      className={({ isActive }) =>
+                        `flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 ${
+                          isActive
+                            ? "bg-brand font-semibold text-white"
+                            : "text-ink-soft hover:bg-black/5 hover:text-ink"
+                        }`
+                      }
+                    >
+                      <NavIcon to={item.to} />
+                      {item.label}
+                    </NavLink>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </nav>
         {user ? (
           <div className="hidden border-t border-line px-4 py-3 md:block">
@@ -130,7 +136,7 @@ export default function AppLayout() {
           </div>
         </main>
         <footer className="border-t border-line px-4 py-3 text-xs text-ink-soft md:px-6">
-                   {HOTEL_NAME} · Staff dashboard
+          {HOTEL_NAME} · Staff dashboard
         </footer>
       </div>
     </div>
