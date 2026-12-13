@@ -8,7 +8,6 @@ import { checkIn, checkOut, listArrivals, listInHouse } from "../api/stays";
 import { hasAnyPermission } from "../auth/permissions";
 import { useAuth } from "../auth/useAuth";
 import Button, { ButtonLink } from "../components/Button";
-import Chevron from "../components/Chevron";
 import KpiCard from "../components/KpiCard";
 import type { KpiTone } from "../components/KpiCard";
 import NavIcon from "../components/NavIcon";
@@ -16,7 +15,7 @@ import PageHeader from "../components/PageHeader";
 import Panel from "../components/Panel";
 import RoomChip from "../components/RoomChip";
 import SampleDataNotice from "../components/SampleDataNotice";
-import StatusBadge, { statusClasses, statusLabel } from "../components/StatusBadge";
+import { statusClasses, statusLabel } from "../components/StatusBadge";
 import TaskStatusBadge from "../components/TaskStatusBadge";
 import { useLoad } from "../hooks/useLoad";
 import { formatDate } from "../lib/formatDate";
@@ -53,7 +52,11 @@ const ROOM_BAR_COLORS: Record<Room["status"], string> = {
   OUT_OF_SERVICE: "bg-red-500",
 };
 
-// A small label with a dot, for short facts like "Room ready".
+// How many rows each short list shows before "and N more".
+const FRONT_DESK_ROWS = 5;
+const CLEANING_ROWS = 3;
+
+// A small label with a dot, used only for a problem such as "Not ready: Dirty".
 function IndicatorPill({ className, children }: { className: string; children: ReactNode }) {
   return (
     <span
@@ -65,116 +68,108 @@ function IndicatorPill({ className, children }: { className: string; children: R
   );
 }
 
-type ListTone = "blue" | "slate" | "red";
-const LIST_TONES: Record<ListTone, string> = {
-  blue: "bg-blue-100 text-blue-900",
-  slate: "bg-slate-100 text-slate-900",
-  red: "bg-red-100 text-red-900",
-};
-
 type RowAction = {
   label: string;
   variant: "primary" | "secondary";
   onClick: (id: string) => void;
 };
 
-type ReservationListProps = {
-  title: string;
-  tone: ListTone;
-  icon: string; // the menu address whose icon we reuse
+type ReservationRowsProps = {
   state: LoadState<Reservation>;
   items: Reservation[];
   emptyText: string;
-  meta: (reservation: Reservation) => { label: string; value: string };
+  detail?: ((reservation: Reservation) => string) | undefined; // one short line, for example "Out Dec 8, 2026"
   urgent?: boolean; // true for things that are late
   action?: RowAction | undefined; // missing when the user may not do this
-  readiness?: ((reservation: Reservation) => ReactNode) | undefined;
+  problem?: ((reservation: Reservation) => ReactNode) | undefined; // shown only when something is wrong
   busyId: string | null;
 };
 
-// A short list of reservations (at most 5). Each row: room, guest and code, one labelled date,
-// and (when allowed) the action for that guest.
-function ReservationList({
-  title,
-  tone,
-  icon,
+// A short list of reservations (at most 5). Each row: room, guest, one short date line,
+// a problem tag when there is one, and (when allowed) the action for that guest.
+function ReservationRows({
   state,
   items,
   emptyText,
-  meta,
+  detail,
   urgent,
   action,
-  readiness,
+  problem,
   busyId,
-}: ReservationListProps) {
-  const count = state.error || state.data === null ? null : items.length;
+}: ReservationRowsProps) {
+  if (state.error) return <p className="text-sm text-danger">{state.error}</p>;
+  if (state.data === null) return <p className="text-sm text-ink-soft">Loading…</p>;
+  if (items.length === 0) return <p className="text-sm text-ink-soft">{emptyText}</p>;
+
   return (
-    <div>
-      <h3 className="flex items-center gap-2 text-sm font-semibold text-ink">
-        <span className={`grid size-7 place-items-center rounded-md ${LIST_TONES[tone]}`}>
-          <NavIcon to={icon} />
-        </span>
-        {title}
-        {count !== null && (
-          <span
-            className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
-              urgent && count > 0 ? "bg-red-100 text-red-900" : "bg-sidebar text-ink-soft"
-            }`}
-          >
-            {count}
-          </span>
-        )}
-      </h3>
-      {state.error ? (
-        <p className="mt-2 text-sm text-danger">{state.error}</p>
-      ) : state.data === null ? (
-        <p className="mt-2 text-sm text-ink-soft">Loading…</p>
-      ) : items.length === 0 ? (
-        <p className="mt-2 text-sm text-ink-soft">{emptyText}</p>
-      ) : (
-        <ul className="mt-1.5 divide-y divide-line">
-          {items.slice(0, 5).map((item) => {
-            const info = meta(item);
-            return (
-              <li key={item.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-2.5">
-                                <div className="w-24 shrink-0">
-                  <RoomChip>{item.rooms.map((entry) => entry.room.roomNumber).join(", ")}</RoomChip>
-                </div>
-                <div className="min-w-0 flex-1 basis-36">
-                  <Link
-                    to={`/reservations/${item.id}`}
-                    className="block truncate text-sm font-semibold text-ink outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ink"
-                  >
-                    {item.guest.fullName}
-                  </Link>
-                  <p className="truncate text-xs text-ink-soft">{item.code}</p>
-                  {readiness ? <div className="mt-1">{readiness(item)}</div> : null}
-                </div>
-                <div>
-                  <p className="text-xs text-ink-soft">{info.label}</p>
-                  <p className={`text-sm ${urgent ? "font-semibold text-danger" : "text-ink"}`}>
-                    {info.value}
-                  </p>
-                </div>
-                {action ? (
-                  <Button
-                    size="sm"
-                    variant={action.variant}
-                    disabled={busyId !== null}
-                    onClick={() => action.onClick(item.id)}
-                  >
-                    {busyId === item.id ? "Saving…" : action.label}
-                  </Button>
-                ) : null}
-              </li>
-            );
-          })}
-          {items.length > 5 && (
-            <li className="pt-2 text-xs text-ink-soft">and {items.length - 5} more</li>
-          )}
-        </ul>
+    <ul className="divide-y divide-line">
+      {items.slice(0, FRONT_DESK_ROWS).map((item) => {
+        const info = detail ? detail(item) : null;
+        const note = problem ? problem(item) : null;
+        return (
+          <li key={item.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-2.5">
+            <div className="w-20 shrink-0">
+              <RoomChip>{item.rooms.map((entry) => entry.room.roomNumber).join(", ")}</RoomChip>
+            </div>
+            <div className="min-w-0 flex-1 basis-36">
+              <Link
+                to={`/reservations/${item.id}`}
+                className="block truncate text-sm font-semibold text-ink outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ink"
+              >
+                {item.guest.fullName}
+              </Link>
+              {note ? <div className="mt-1">{note}</div> : null}
+            </div>
+            {info ? (
+              <p className={`text-sm ${urgent ? "font-semibold text-danger" : "text-ink-soft"}`}>{info}</p>
+            ) : null}
+            {action ? (
+              <Button
+                size="sm"
+                variant={action.variant}
+                disabled={busyId !== null}
+                onClick={() => action.onClick(item.id)}
+              >
+                {busyId === item.id ? "Saving…" : action.label}
+              </Button>
+            ) : null}
+          </li>
+        );
+      })}
+      {items.length > FRONT_DESK_ROWS && (
+        <li className="pt-2 text-xs text-ink-soft">and {items.length - FRONT_DESK_ROWS} more</li>
       )}
-    </div>
+    </ul>
+  );
+}
+
+type TabButtonProps = {
+  label: string;
+  count: number | null; // null while loading or after an error
+  active: boolean;
+  onClick: () => void;
+};
+
+// A button that switches the list. aria-pressed tells screen readers which one is on.
+function TabButton({ label, count, active, onClick }: TabButtonProps) {
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={onClick}
+      className={`inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 ${
+        active ? "border-ink bg-ink text-white" : "border-line bg-white text-ink hover:bg-black/5"
+      }`}
+    >
+      {label}
+      {count !== null && (
+        <span
+          className={`rounded-full px-2 text-xs ${active ? "bg-white/20 text-white" : "bg-sidebar text-ink-soft"}`}
+        >
+          {count}
+        </span>
+      )}
+    </button>
   );
 }
 
@@ -186,6 +181,8 @@ type Kpi = {
   icon: string; // the menu address whose icon we reuse
   to: string;
 };
+
+type FrontDeskTab = "arriving" | "departing";
 
 export default function DashboardPage() {
   const { user } = useAuth();
@@ -223,6 +220,7 @@ export default function DashboardPage() {
   const tasks = useLoad(loadTasks);
   const rooms = useLoad(loadRooms);
 
+  const [tab, setTab] = useState<FrontDeskTab>("arriving");
   const [busyId, setBusyId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
@@ -250,6 +248,8 @@ export default function DashboardPage() {
     const out = latestCheckOut(item.rooms);
     return out !== "" && out < today;
   });
+  const arrivalsCount = arrivals.error || arrivals.data === null ? null : arrivals.data.length;
+  const departingCount = inHouse.error || inHouse.data === null ? null : departing.length;
   const openTasks = (tasks.data ?? []).filter(isOpenTask);
   const roomTotal = rooms.data?.length ?? 0;
   const roomCount = (status: Room["status"]) =>
@@ -259,25 +259,18 @@ export default function DashboardPage() {
 
   // A hint worked out from room statuses. The handbook rule is that check-in needs the room to be
   // AVAILABLE (error ROOM_NOT_READY), but the backend always decides. No rooms permission, no hint.
+  // It shows only when there is a problem, so a normal row stays quiet.
   const roomStatusByNumber = new Map(
     (rooms.data ?? []).map((room) => [room.roomNumber, room.status] as const),
   );
-  function readinessOf(item: Reservation): ReactNode {
+  function notReadyTag(item: Reservation): ReactNode {
     if (!canSeeRooms || rooms.data === null) return null;
     const statuses = item.rooms.map((entry) => roomStatusByNumber.get(entry.room.roomNumber));
     if (statuses.some((status) => status === undefined)) return null; // an unknown room: say nothing
     const blocking = statuses.find((status) => status !== "AVAILABLE");
-    if (blocking === undefined) {
-      return (
-        <IndicatorPill className="bg-green-100 text-green-900">
-          {item.rooms.length > 1 ? "Rooms ready" : "Room ready"}
-        </IndicatorPill>
-      );
-    }
+    if (blocking === undefined) return null; // ready: nothing to show
     return (
-      <IndicatorPill className={statusClasses(blocking)}>
-        Not ready: {statusLabel(blocking)}
-      </IndicatorPill>
+      <IndicatorPill className={statusClasses(blocking)}>Not ready: {statusLabel(blocking)}</IndicatorPill>
     );
   }
 
@@ -374,51 +367,58 @@ export default function DashboardPage() {
               ) : undefined
             }
           >
-            <div className="space-y-5">
-              <ReservationList
-                title="Arriving today"
-                tone="blue"
-                icon="/reservations"
-                state={arrivals}
-                items={arrivals.data ?? []}
-                emptyText="No one is arriving today."
-                meta={(item) => ({
-                  label: "Check-out date",
-                  value: formatDate(latestCheckOut(item.rooms)),
-                })}
-                action={checkInAction}
-                readiness={readinessOf}
-                busyId={busyId}
-              />
-              <ReservationList
-                title="Departing today"
-                tone="slate"
-                icon="/stays"
-                state={inHouse}
-                items={departing}
-                emptyText="No one is departing today."
-                meta={(item) => ({
-                  label: "Check-out date",
-                  value: formatDate(latestCheckOut(item.rooms)),
-                })}
-                action={checkOutAction}
-                busyId={busyId}
-              />
-              <ReservationList
-                title="Overdue check-outs"
-                tone="red"
-                icon="/stays"
-                state={inHouse}
-                items={overdue}
-                emptyText="No overdue check-outs."
-                meta={(item) => ({
-                  label: "Was due out",
-                  value: formatDate(latestCheckOut(item.rooms)),
-                })}
-                urgent
-                action={checkOutAction}
-                busyId={busyId}
-              />
+            <div className="space-y-4">
+              {overdue.length > 0 && (
+                <section className="rounded-lg border border-red-300 bg-red-50 p-3">
+                  <h3 className="text-sm font-semibold text-danger">
+                    Overdue check-outs ({overdue.length})
+                  </h3>
+                  <ReservationRows
+                    state={inHouse}
+                    items={overdue}
+                    emptyText="No overdue check-outs."
+                    detail={(item) => `Was due ${formatDate(latestCheckOut(item.rooms))}`}
+                    urgent
+                    action={checkOutAction}
+                    busyId={busyId}
+                  />
+                </section>
+              )}
+
+              <div role="group" aria-label="Front desk list" className="flex flex-wrap gap-2">
+                <TabButton
+                  label="Arriving"
+                  count={arrivalsCount}
+                  active={tab === "arriving"}
+                  onClick={() => setTab("arriving")}
+                />
+                <TabButton
+                  label="Departing"
+                  count={departingCount}
+                  active={tab === "departing"}
+                  onClick={() => setTab("departing")}
+                />
+              </div>
+
+              {tab === "arriving" ? (
+                <ReservationRows
+                  state={arrivals}
+                  items={arrivals.data ?? []}
+                  emptyText="No one is arriving today."
+                  detail={(item) => `Out ${formatDate(latestCheckOut(item.rooms))}`}
+                  action={checkInAction}
+                  problem={notReadyTag}
+                  busyId={busyId}
+                />
+              ) : (
+                <ReservationRows
+                  state={inHouse}
+                  items={departing}
+                  emptyText="No one is departing today."
+                  action={checkOutAction}
+                  busyId={busyId}
+                />
+              )}
             </div>
           </Panel>
         )}
@@ -455,40 +455,28 @@ export default function DashboardPage() {
                         <div className="bg-slate-400" style={{ width: `${(otherCount / roomTotal) * 100}%` }} />
                       )}
                     </div>
-                    <ul className="-mx-2">
+                    <ul className="-mx-2 flex flex-wrap gap-y-1">
                       {ROOM_STATUSES.map((status) => (
                         <li key={status}>
                           <Link
                             to={`/rooms?status=${status}`}
-                            className="group flex items-center justify-between gap-3 rounded-lg px-2 py-1.5 outline-none hover:bg-sidebar focus-visible:ring-2 focus-visible:ring-ink"
+                            className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-sm outline-none hover:bg-sidebar focus-visible:ring-2 focus-visible:ring-ink"
                           >
-                            <span className="flex items-center gap-2.5">
-                              <span aria-hidden="true" className={`size-2.5 rounded-sm ${ROOM_BAR_COLORS[status]}`} />
-                              <StatusBadge status={status} />
-                            </span>
-                            <span className="flex items-center gap-2">
-                              <span className="text-sm font-semibold tabular-nums text-ink">
-                                {roomCount(status)}
-                              </span>
-                              <Chevron className="size-4 text-ink-soft group-hover:text-ink" />
-                            </span>
+                            <span aria-hidden="true" className={`size-2.5 rounded-sm ${ROOM_BAR_COLORS[status]}`} />
+                            <span className="text-ink-soft">{statusLabel(status)}</span>
+                            <span className="font-semibold tabular-nums text-ink">{roomCount(status)}</span>
                           </Link>
                         </li>
                       ))}
                       {otherCount > 0 && (
-                        <li className="flex items-center justify-between px-2 py-1.5 text-sm">
-                          <span className="flex items-center gap-2.5 text-ink-soft">
-                            <span aria-hidden="true" className="size-2.5 rounded-sm bg-slate-400" />
-                            Other status
-                          </span>
+                        <li className="inline-flex items-center gap-1.5 px-2 py-1 text-sm">
+                          <span aria-hidden="true" className="size-2.5 rounded-sm bg-slate-400" />
+                          <span className="text-ink-soft">Other</span>
                           <span className="font-semibold tabular-nums text-ink">{otherCount}</span>
                         </li>
                       )}
                     </ul>
-                    <p className="mt-2 flex items-center justify-between border-t border-line pt-2 text-sm">
-                      <span className="text-ink-soft">Total rooms</span>
-                      <span className="font-semibold tabular-nums text-ink">{roomTotal}</span>
-                    </p>
+                    <p className="mt-2 text-xs text-ink-soft">{roomTotal} rooms in total</p>
                   </>
                 )}
               </Panel>
@@ -511,7 +499,7 @@ export default function DashboardPage() {
                   <p className="text-sm text-ink-soft">Nothing to clean right now.</p>
                 ) : (
                   <ul className="divide-y divide-line">
-                    {openTasks.slice(0, 5).map((task) => (
+                    {openTasks.slice(0, CLEANING_ROWS).map((task) => (
                       <li key={task.id} className="flex items-center gap-3 py-2">
                         <RoomChip>{task.room.roomNumber}</RoomChip>
                         <span className="flex-1 text-sm text-ink-soft">
@@ -520,8 +508,10 @@ export default function DashboardPage() {
                         <TaskStatusBadge status={task.status} />
                       </li>
                     ))}
-                    {openTasks.length > 5 && (
-                      <li className="pt-2 text-xs text-ink-soft">and {openTasks.length - 5} more</li>
+                    {openTasks.length > CLEANING_ROWS && (
+                      <li className="pt-2 text-xs text-ink-soft">
+                        and {openTasks.length - CLEANING_ROWS} more
+                      </li>
                     )}
                   </ul>
                 )}
