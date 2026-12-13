@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router";
+import { CARD } from "./cardStyles";
 
 export type KpiTone = "blue" | "slate" | "orange" | "green";
 
@@ -35,7 +36,7 @@ export default function KpiCard({ label, value, note, tone, icon, to }: KpiCardP
     </>
   );
 
-  const base = "flex items-start gap-4 rounded-xl border border-line bg-white p-5";
+  const base = `flex items-start gap-4 ${CARD} p-5`;
   if (!to) return <div className={base}>{content}</div>;
   return (
     <Link
