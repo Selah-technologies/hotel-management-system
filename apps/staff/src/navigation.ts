@@ -1,5 +1,6 @@
 import { hasAnyPermission } from "./auth/permissions";
 import type { CurrentUser, Permission } from "./auth/types";
+import type { MessageKey } from "./i18n/en";
 
 // The short headings in the sidebar. Dashboard has no heading (group is null).
 export type NavGroup = "Front desk" | "Rooms" | "Money" | "Admin";
@@ -7,9 +8,17 @@ export type NavGroup = "Front desk" | "Rooms" | "Money" | "Admin";
 // The order the headings appear in.
 export const NAV_GROUPS: NavGroup[] = ["Front desk", "Rooms", "Money", "Admin"];
 
+// The text name of each heading (the words live in src/i18n).
+export const NAV_GROUP_KEYS: Record<NavGroup, MessageKey> = {
+  "Front desk": "navGroup.frontDesk",
+  Rooms: "navGroup.rooms",
+  Money: "navGroup.money",
+  Admin: "navGroup.admin",
+};
+
 export type NavItem = {
   to: string;
-  label: string;
+  labelKey: MessageKey;
   group: NavGroup | null;
   // The user needs at least one of these. No list means any signed-in staff member.
   anyOf?: Permission[];
@@ -19,29 +28,29 @@ export type NavItem = {
 // The order here is the order in the sidebar. The grouping is a usability choice,
 // TO BE CONFIRMED WITH THE TEAM (Member 4, UX).
 export const NAV_ITEMS: NavItem[] = [
-  { to: "/dashboard", label: "Dashboard", group: null },
+  { to: "/dashboard", labelKey: "nav.dashboard", group: null },
 
-  { to: "/reservations", label: "Reservations", group: "Front desk", anyOf: ["reservations.view"] },
-  { to: "/stays", label: "Check-in / out", group: "Front desk", anyOf: ["stays.check_in"] },
-  { to: "/guests", label: "Guests", group: "Front desk", anyOf: ["guests.view"] },
+  { to: "/reservations", labelKey: "nav.reservations", group: "Front desk", anyOf: ["reservations.view"] },
+  { to: "/stays", labelKey: "nav.stays", group: "Front desk", anyOf: ["stays.check_in"] },
+  { to: "/guests", labelKey: "nav.guests", group: "Front desk", anyOf: ["guests.view"] },
 
-  { to: "/rooms", label: "Rooms", group: "Rooms", anyOf: ["rooms.view"] },
-  { to: "/room-types", label: "Room types", group: "Rooms", anyOf: ["rooms.manage", "rates.manage"] },
+  { to: "/rooms", labelKey: "nav.rooms", group: "Rooms", anyOf: ["rooms.view"] },
+  { to: "/room-types", labelKey: "nav.roomTypes", group: "Rooms", anyOf: ["rooms.manage", "rates.manage"] },
   {
     to: "/housekeeping",
-    label: "Housekeeping",
+    labelKey: "nav.housekeeping",
     group: "Rooms",
     anyOf: ["housekeeping.view_all", "housekeeping.view_own"],
   },
-  { to: "/maintenance", label: "Maintenance", group: "Rooms", anyOf: ["maintenance.report"] },
-  { to: "/services", label: "Services", group: "Rooms", anyOf: ["services.catalog"] },
+  { to: "/maintenance", labelKey: "nav.maintenance", group: "Rooms", anyOf: ["maintenance.report"] },
+  { to: "/services", labelKey: "nav.services", group: "Rooms", anyOf: ["services.catalog"] },
 
-  { to: "/invoices", label: "Invoices", group: "Money", anyOf: ["invoices.view"] },
-  { to: "/reports", label: "Reports", group: "Money", anyOf: ["reports.operational"] },
+  { to: "/invoices", labelKey: "nav.invoices", group: "Money", anyOf: ["invoices.view"] },
+  { to: "/reports", labelKey: "nav.reports", group: "Money", anyOf: ["reports.operational"] },
 
-  { to: "/users", label: "Users", group: "Admin", anyOf: ["users.manage"] },
-  { to: "/settings", label: "Settings", group: "Admin", anyOf: ["settings.manage"] },
-  { to: "/audit", label: "Audit log", group: "Admin", anyOf: ["audit.view"] },
+  { to: "/users", labelKey: "nav.users", group: "Admin", anyOf: ["users.manage"] },
+  { to: "/settings", labelKey: "nav.settings", group: "Admin", anyOf: ["settings.manage"] },
+  { to: "/audit", labelKey: "nav.audit", group: "Admin", anyOf: ["audit.view"] },
 ];
 
 // Convenience for honest users only. The backend decides what is actually allowed.
