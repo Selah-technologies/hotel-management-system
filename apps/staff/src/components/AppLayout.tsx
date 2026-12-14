@@ -3,6 +3,8 @@ import { NavLink, Outlet, useLocation } from "react-router";
 import { isStaffRole, ROLE_LABELS, STAFF_ROLES } from "../auth/standInUser";
 import { useAuth } from "../auth/useAuth";
 import { findNavItem, visibleNavItems } from "../navigation";
+import { HOTEL_NAME, HOTEL_SHORT_NAME } from "../config";
+import { LogoMark } from "./Logo";
 import NavIcon from "./NavIcon";
 
 // Uses the browser's clock. The hotel's time zone is TO BE CONFIRMED WITH HOTEL.
@@ -23,8 +25,9 @@ export default function AppLayout() {
   const current = findNavItem(pathname);
 
   // The browser tab shows the page name, for example "Guests · HMS Staff".
+   // The browser tab shows the page name, for example "Guests · Marsilen International Hotel".
   useEffect(() => {
-    document.title = current ? `${current.label} · HMS Staff` : "HMS Staff";
+    document.title = current ? `${current.label} · ${HOTEL_NAME}` : HOTEL_NAME;
   }, [current]);
 
   return (
@@ -38,11 +41,12 @@ export default function AppLayout() {
 
       <aside className="flex flex-col border-b border-line bg-sidebar md:w-56 md:shrink-0 md:border-b-0 md:border-r">
         <div className="flex h-14 items-center justify-between border-b border-line px-4">
-          <div className="flex items-center gap-3">
-            <span className="grid size-8 place-items-center rounded-lg bg-ink text-sm font-bold text-white">
-              H
-            </span>
-            <span className="text-base font-semibold">HMS Staff</span>
+                   <div className="flex min-w-0 items-center gap-2.5">
+            <LogoMark className="size-8 shrink-0 text-ink" />
+            <div className="min-w-0 leading-tight">
+              <p className="truncate text-sm font-semibold text-ink">{HOTEL_SHORT_NAME}</p>
+              <p className="text-xs text-ink-soft">Staff</p>
+            </div>
           </div>
           <button
             type="button"
@@ -126,7 +130,7 @@ export default function AppLayout() {
           </div>
         </main>
         <footer className="border-t border-line px-4 py-3 text-xs text-ink-soft md:px-6">
-          HMS Staff dashboard
+                   {HOTEL_NAME} · Staff dashboard
         </footer>
       </div>
     </div>

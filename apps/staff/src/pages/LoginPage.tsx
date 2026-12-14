@@ -4,7 +4,8 @@ import { useNavigate } from "react-router";
 import { api, ApiError } from "../api/client";
 import { ROLE_LABELS, STAFF_ROLES } from "../auth/standInUser";
 import { useAuth } from "../auth/useAuth";
-import { USE_SAMPLE_DATA } from "../config";
+import { LogoMark } from "../components/Logo";
+import { HOTEL_NAME, USE_SAMPLE_DATA } from "../config";
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -37,11 +38,10 @@ export default function LoginPage() {
   return (
     <main className="grid min-h-screen place-items-center bg-sidebar px-4">
       <div className="w-full max-w-sm rounded-xl border border-line bg-white p-8">
-        <div className="mb-6 flex items-center gap-3">
-          <span className="grid size-9 place-items-center rounded-lg bg-ink text-sm font-bold text-white">
-            H
-          </span>
-          <h1 className="text-xl font-bold text-ink">Sign in to HMS Staff</h1>
+               <div className="mb-6 flex flex-col items-center text-center">
+          <LogoMark className="mb-3 size-14 text-ink" />
+          <p className="text-sm font-semibold text-ink">{HOTEL_NAME}</p>
+          <h1 className="mt-1 text-xl font-bold text-ink">Staff sign in</h1>
         </div>
 
         <form onSubmit={handleSubmit}>
