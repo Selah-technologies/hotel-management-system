@@ -13,8 +13,11 @@ import ReservationStatusBadge from "../components/ReservationStatusBadge";
 import RoomChip from "../components/RoomChip";
 import SampleDataNotice from "../components/SampleDataNotice";
 import { useLoad } from "../hooks/useLoad";
+import { CARD } from "../components/cardStyles";
 import { describeGuests } from "../lib/describeGuests";
-import { formatStayRange } from "../lib/formatStay";
+import { formatDate } from "../lib/formatDate";
+import { describeNights, formatStayRange } from "../lib/formatStay";
+import { latestCheckOut } from "../lib/stayDates";
 import LoadingState from "../components/LoadingState";
 
 export default function ReservationDetailPage() {
@@ -85,12 +88,16 @@ export default function ReservationDetailPage() {
     }
   }
 
+  // The whole stay: the earliest check-in to the latest check-out over all rooms.
+  const stayFrom = reservation.rooms.map((entry) => entry.checkInDate).sort().at(0) ?? "";
+  const stayTo = latestCheckOut(reservation.rooms);
+
   return (
     <div>
       {backLink}
       <PageHeader
-        title={`Reservation ${reservation.code}`}
-        description={reservation.guest.fullName}
+        title={reservation.guest.fullName}
+        description={`Reservation ${reservation.code}`}
         actions={
           canCancel && !confirming ? (
             <Button variant="danger" className="border border-danger" onClick={() => setConfirming(true)}>
@@ -101,23 +108,60 @@ export default function ReservationDetailPage() {
       />
       <SampleDataNotice />
 
+      {/* The stay at a glance: arrive, how long, leave, and where the booking stands. */}
+      {stayFrom !== "" && stayTo !== "" ? (
+        <section
+          aria-label="Stay"
+          className={`${CARD} mb-4 grid gap-5 border-l-4 border-l-brass p-5 md:grid-cols-[1fr_auto_1fr_auto] md:items-center md:gap-8 md:p-6`}
+        >
+          <div>
+            <p className="text-xs font-semibold tracking-wide text-ink-soft">Check-in</p>
+            <p className="mt-1 font-display text-2xl font-semibold text-ink">{formatDate(stayFrom)}</p>
+          </div>
+          <div aria-hidden="true" className="flex items-center gap-2">
+            <span className="hidden h-px w-8 bg-line md:block" />
+            <span className="rounded-full bg-brass-soft px-3 py-1 text-xs font-semibold text-ink">
+              {describeNights(stayFrom, stayTo)}
+            </span>
+            <span className="hidden h-px w-8 bg-line md:block" />
+          </div>
+          <div>
+            <p className="text-xs font-semibold tracking-wide text-ink-soft">Check-out</p>
+            <p className="mt-1 font-display text-2xl font-semibold text-ink">{formatDate(stayTo)}</p>
+          </div>
+          <div className="md:text-right">
+            <ReservationStatusBadge status={reservation.status} />
+            <p className="mt-2 text-sm text-ink-soft">{describeGuests(reservation.adults, reservation.children)}</p>
+          </div>
+        </section>
+      ) : null}
+
       <div className="grid gap-4 md:grid-cols-2">
-        <Panel title="Summary">
-          <dl className="grid grid-cols-[auto_1fr] items-center gap-x-6 gap-y-2 text-sm">
-            <dt className="text-ink-soft">Status</dt>
-            <dd>
-              <ReservationStatusBadge status={reservation.status} />
-            </dd>
+        <Panel title="Rooms">
+          <ul className="space-y-2 text-sm">
+            {reservation.rooms.map((entry) => (
+              <li
+                key={entry.room.roomNumber}
+                className="flex items-center justify-between gap-4 rounded-lg border border-line bg-sidebar px-3 py-2.5"
+              >
+                <RoomChip>{entry.room.roomNumber}</RoomChip>
+                <span className="text-right text-ink-soft">
+                  {formatStayRange(entry.checkInDate, entry.checkOutDate)}
+                  <span className="block text-xs">{describeNights(entry.checkInDate, entry.checkOutDate)}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Panel>
+
+        <Panel title="Details">
+          <dl className="grid grid-cols-[auto_1fr] items-baseline gap-x-6 gap-y-3 text-sm">
             <dt className="text-ink-soft">Guest</dt>
-            <dd className="text-ink">{reservation.guest.fullName}</dd>
+            <dd className="font-semibold text-ink">{reservation.guest.fullName}</dd>
             <dt className="text-ink-soft">People</dt>
             <dd className="text-ink">{describeGuests(reservation.adults, reservation.children)}</dd>
-            {reservation.specialRequests ? (
-              <>
-                <dt className="text-ink-soft">Requests</dt>
-                <dd className="text-ink">{reservation.specialRequests}</dd>
-              </>
-            ) : null}
+            <dt className="text-ink-soft">Requests</dt>
+            <dd className="text-ink">{reservation.specialRequests ? reservation.specialRequests : "None"}</dd>
             {reservation.status === "CANCELLED" && reservation.cancellationReason ? (
               <>
                 <dt className="text-ink-soft">Cancelled because</dt>
@@ -125,19 +169,6 @@ export default function ReservationDetailPage() {
               </>
             ) : null}
           </dl>
-        </Panel>
-
-        <Panel title="Rooms">
-          <ul className="divide-y divide-line text-sm">
-            {reservation.rooms.map((entry) => (
-              <li key={entry.room.roomNumber} className="flex items-center justify-between gap-4 py-2">
-                <RoomChip>{entry.room.roomNumber}</RoomChip>
-                <span className="text-ink-soft">
-                  {formatStayRange(entry.checkInDate, entry.checkOutDate)}
-                </span>
-              </li>
-            ))}
-          </ul>
         </Panel>
       </div>
 
