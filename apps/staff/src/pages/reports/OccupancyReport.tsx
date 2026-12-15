@@ -9,6 +9,7 @@ import { useLoad } from "../../hooks/useLoad";
 import { formatDate } from "../../lib/formatDate";
 import { checkRange, computeOccupancy, formatPercent } from "../../lib/occupancy";
 import { daysFromTodayIso } from "../../lib/today";
+import LoadingState from "../../components/LoadingState";
 
 export default function OccupancyReport() {
   const reservations = useLoad(listReservations);
@@ -30,9 +31,7 @@ export default function OccupancyReport() {
 
   if (loading) {
     return (
-      <p role="status" className="text-sm text-ink-soft">
-        Loading report…
-      </p>
+      <LoadingState label="Loading report…" />
     );
   }
 

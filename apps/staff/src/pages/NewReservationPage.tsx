@@ -14,6 +14,7 @@ import { useLoad } from "../hooks/useLoad";
 import { daysFromTodayIso } from "../lib/today";
 import type { CreateReservationInput } from "../types/reservations";
 import NotAllowedPage from "./NotAllowedPage";
+import LoadingState from "../components/LoadingState";
 
 // Everything typed into the form is text, even the numbers. We convert on submit.
 type FormValues = {
@@ -150,9 +151,7 @@ export default function NewReservationPage() {
       <SampleDataNotice />
 
       {rooms.loading && (
-        <p role="status" className="text-sm text-ink-soft">
-          Loading rooms…
-        </p>
+        <LoadingState label="Loading rooms…" />
       )}
 
       {!rooms.loading && rooms.error && (

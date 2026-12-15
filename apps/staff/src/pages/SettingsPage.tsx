@@ -8,6 +8,8 @@ import PageHeader from "../components/PageHeader";
 import SampleDataNotice from "../components/SampleDataNotice";
 import { useLoad } from "../hooks/useLoad";
 import type { HotelSettings } from "../types/settings";
+import LoadingState from "../components/LoadingState";
+import Notice from "../components/Notice";
 
 // Everything typed into the form is text, even the numbers. We convert on save.
 type FormValues = {
@@ -241,9 +243,7 @@ function SettingsForm({ initial }: { initial: HotelSettings }) {
         </p>
       ) : null}
       {notice ? (
-        <p role="status" className="mt-4 rounded-lg border border-line bg-sidebar px-4 py-3 text-sm text-ink">
-          {notice}
-        </p>
+        <Notice className="mt-4">{notice}</Notice>
       ) : null}
 
       <div className="mt-5 flex flex-wrap items-center gap-3">
@@ -270,9 +270,7 @@ export default function SettingsPage() {
       <SampleDataNotice />
 
       {loading && (
-        <p role="status" className="text-sm text-ink-soft">
-          Loading settings…
-        </p>
+        <LoadingState label="Loading settings…" />
       )}
 
       {!loading && error && (

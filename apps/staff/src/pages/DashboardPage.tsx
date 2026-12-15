@@ -13,6 +13,7 @@ import type { KpiTone } from "../components/KpiCard";
 import NavIcon from "../components/NavIcon";
 import PageHeader from "../components/PageHeader";
 import Panel from "../components/Panel";
+import RoomBoard from "../components/RoomBoard";
 import RoomChip from "../components/RoomChip";
 import SampleDataNotice from "../components/SampleDataNotice";
 import { statusClasses, statusLabel } from "../components/StatusBadge";
@@ -41,6 +42,22 @@ function statValue<T>(
 
 const isOpenTask = (task: HousekeepingTask) =>
   task.status === "PENDING" || task.status === "IN_PROGRESS";
+
+// "Good morning", "Good afternoon" or "Good evening", from the browser's clock.
+function greeting(): string {
+  const hour = new Date().getHours();
+  if (hour < 12) return "Good morning";
+  if (hour < 18) return "Good afternoon";
+  return "Good evening";
+}
+
+const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
+
+// ["2 arrivals", "1 departure", "5 rooms to clean"] becomes "2 arrivals, 1 departure and 5 rooms to clean".
+function joinParts(parts: string[]): string {
+  if (parts.length <= 1) return parts.join("");
+  return `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
+}
 
 // Solid colours for the bar and the small marks beside each status. The words and numbers
 // are always shown too. "Other" is for a status the screen does not know (it should stay 0).
@@ -335,6 +352,21 @@ export default function DashboardPage() {
     });
   }
 
+  // One sentence about the day, built only from what this role may see and what has loaded.
+  const summaryParts: string[] = [];
+  if (canSeeReservations && arrivalsCount !== null) {
+    summaryParts.push(plural(arrivalsCount, "arrival", "arrivals"));
+  }
+  if (canSeeReservations && departingCount !== null) {
+    summaryParts.push(plural(departingCount, "departure", "departures"));
+  }
+  if (tasks.data !== null && canSeeAllTasks) {
+    summaryParts.push(`${plural(openTasks.length, "room", "rooms")} to clean`);
+  } else if (tasks.data !== null && canSeeTasks) {
+    summaryParts.push(`${plural(openTasks.length, "cleaning task", "cleaning tasks")} for you`);
+  }
+  const summary = summaryParts.length > 0 ? `${joinParts(summaryParts)} today.` : "What needs doing today.";
+
   const checkInAction: RowAction | undefined = canCheckIn
     ? { label: "Check in", variant: "primary", onClick: (id) => void run(id, checkIn) }
     : undefined;
@@ -367,7 +399,7 @@ export default function DashboardPage() {
 
   return (
     <div>
-      <PageHeader title="Dashboard" description="What needs doing today." />
+      <PageHeader title={greeting()} description={summary} />
       <SampleDataNotice />
 
       {actionError && (
@@ -379,7 +411,7 @@ export default function DashboardPage() {
       {overdueStrip}
 
       {kpis.length > 0 && (
-        <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
           {kpis.map((kpi) => (
             <KpiCard
               key={kpi.label}
@@ -450,7 +482,7 @@ export default function DashboardPage() {
           <div className={sidePanelsClass}>
             {canSeeRooms && (
               <Panel
-                title="Rooms by status"
+                title="Room board"
                 action={
                   <ButtonLink to="/rooms" variant="secondary" size="sm">
                     All rooms
@@ -463,21 +495,7 @@ export default function DashboardPage() {
                   <p className="text-sm text-ink-soft">Loading…</p>
                 ) : (
                   <>
-                    <div aria-hidden="true" className="mb-3 flex h-2.5 overflow-hidden rounded-full bg-sidebar">
-                      {ROOM_STATUSES.map((status) => {
-                        const count = roomCount(status);
-                        return count === 0 ? null : (
-                          <div
-                            key={status}
-                            className={ROOM_BAR_COLORS[status]}
-                            style={{ width: `${(count / roomTotal) * 100}%` }}
-                          />
-                        );
-                      })}
-                      {otherCount > 0 && (
-                        <div className="bg-slate-400" style={{ width: `${(otherCount / roomTotal) * 100}%` }} />
-                      )}
-                    </div>
+                    <RoomBoard rooms={rooms.data} />
                     <ul className="-mx-2 flex flex-wrap gap-y-1">
                       {ROOM_STATUSES.map((status) => (
                         <li key={status}>

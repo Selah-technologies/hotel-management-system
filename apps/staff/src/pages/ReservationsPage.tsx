@@ -17,6 +17,7 @@ import { latestCheckOut } from "../lib/stayDates";
 import { RESERVATION_STATUSES } from "../types/reservations";
 import type { ReservationRoom, ReservationStatus } from "../types/reservations";
 import EmptyState from "../components/EmptyState";
+import LoadingState from "../components/LoadingState";
 
 // A reservation can have several rooms with their own dates: show the earliest check-in
 // and the latest check-out. "YYYY-MM-DD" strings sort correctly as plain text.
@@ -60,9 +61,7 @@ export default function ReservationsPage() {
       <SampleDataNotice />
 
       {loading && (
-        <p role="status" className="text-sm text-ink-soft">
-          Loading reservations…
-        </p>
+        <LoadingState label="Loading reservations…" />
       )}
 
       {!loading && error && (

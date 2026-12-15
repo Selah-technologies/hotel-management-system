@@ -10,6 +10,7 @@ import { useLoad } from "../hooks/useLoad";
 import { formatMoney } from "../lib/formatMoney";
 import { INVOICE_STATUSES } from "../types/invoices";
 import type { InvoiceStatus } from "../types/invoices";
+import LoadingState from "../components/LoadingState";
 
 type Filter = InvoiceStatus | "ALL";
 
@@ -42,9 +43,7 @@ export default function InvoicesPage() {
       <SampleDataNotice />
 
       {loading && (
-        <p role="status" className="text-sm text-ink-soft">
-          Loading invoices…
-        </p>
+        <LoadingState label="Loading invoices…" />
       )}
 
       {!loading && error && (

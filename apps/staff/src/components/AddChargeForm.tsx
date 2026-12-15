@@ -7,6 +7,7 @@ import { useLoad } from "../hooks/useLoad";
 import { formatMoney } from "../lib/formatMoney";
 import Button from "./Button";
 import FormField, { fieldProps, INPUT_CLASS } from "./FormField";
+import LoadingState from "./LoadingState";
 
 type AddChargeFormProps = {
   invoiceId: string;
@@ -56,9 +57,7 @@ export default function AddChargeForm({ invoiceId, onDone, onCancel }: AddCharge
 
   if (services.loading) {
     return (
-      <p role="status" className="mb-4 text-sm text-ink-soft">
-        Loading services…
-      </p>
+      <LoadingState label="Loading services…" />
     );
   }
 

@@ -30,7 +30,7 @@ export default function AppLayout() {
   }, [current]);
 
   return (
-    <div className="min-h-screen bg-white text-ink md:flex">
+    <div className="min-h-screen bg-paper text-ink md:flex">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-10 focus:rounded focus:bg-white focus:px-3 focus:py-2"
@@ -38,18 +38,18 @@ export default function AppLayout() {
         Skip to content
       </a>
 
-      <aside className="flex flex-col border-b border-line bg-sidebar md:w-56 md:shrink-0 md:border-b-0 md:border-r">
-        <div className="flex h-14 items-center justify-between border-b border-line px-4">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <LogoMark className="size-8 shrink-0 text-brand" />
+      <aside className="flex flex-col bg-deep text-white md:sticky md:top-0 md:h-screen md:w-60 md:shrink-0">
+        <div className="flex h-16 items-center justify-between px-4">
+          <div className="flex min-w-0 items-center gap-3">
+            <LogoMark className="size-9 shrink-0 text-brass" markColor="#0b3d3e" />
             <div className="min-w-0 leading-tight">
-              <p className="truncate text-sm font-semibold text-ink">{HOTEL_SHORT_NAME}</p>
-              <p className="text-xs text-ink-soft">Staff</p>
+              <p className="truncate font-display text-lg font-semibold text-white">{HOTEL_SHORT_NAME}</p>
+              <p className="text-xs text-white/60">Staff</p>
             </div>
           </div>
           <button
             type="button"
-            className="rounded-lg border border-line bg-white px-3 py-1.5 text-sm md:hidden"
+            className="rounded-lg border border-white/25 px-3 py-1.5 text-sm text-white outline-none hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-brass md:hidden"
             aria-expanded={menuOpen}
             aria-controls="main-nav"
             onClick={() => setMenuOpen((open) => !open)}
@@ -60,12 +60,12 @@ export default function AppLayout() {
         <nav
           id="main-nav"
           aria-label="Main"
-          className={`${menuOpen ? "block" : "hidden"} flex-1 p-2 md:block`}
+          className={`${menuOpen ? "block" : "hidden"} flex-1 overflow-y-auto px-3 pb-3 pt-1 md:block`}
         >
           {sections.map((section, index) => (
-            <div key={section.heading ?? "top"} className={index === 0 ? "" : "mt-4"}>
+            <div key={section.heading ?? "top"} className={index === 0 ? "" : "mt-5"}>
               {section.heading ? (
-                <p className="mb-1 px-3 text-xs font-semibold text-ink-soft">{section.heading}</p>
+                <p className="mb-1.5 px-3 text-xs font-semibold tracking-wide text-white/55">{section.heading}</p>
               ) : null}
               <ul className="space-y-0.5">
                 {section.items.map((item) => (
@@ -74,10 +74,10 @@ export default function AppLayout() {
                       to={item.to}
                       onClick={() => setMenuOpen(false)}
                       className={({ isActive }) =>
-                        `flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 ${
+                        `relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brass ${
                           isActive
-                            ? "bg-brand font-semibold text-white"
-                            : "text-ink-soft hover:bg-black/5 hover:text-ink"
+                            ? "bg-white/12 font-semibold text-white before:absolute before:inset-y-1.5 before:left-0 before:w-1 before:rounded-full before:bg-brass"
+                            : "text-white/80 hover:bg-white/8 hover:text-white"
                         }`
                       }
                     >
@@ -91,16 +91,23 @@ export default function AppLayout() {
           ))}
         </nav>
         {user ? (
-          <div className="hidden border-t border-line px-4 py-3 md:block">
-            <p className="text-xs text-ink-soft">Signed in as</p>
-            <p className="text-sm font-semibold text-ink">{ROLE_LABELS[user.role]}</p>
-            <p className="text-xs text-ink-soft">Demo sign-in, sample data</p>
+          <div className="hidden items-center gap-3 border-t border-white/10 px-4 py-3 md:flex">
+            <span
+              aria-hidden="true"
+              className="grid size-9 shrink-0 place-items-center rounded-full bg-brass text-sm font-semibold text-deep"
+            >
+              {ROLE_LABELS[user.role].slice(0, 1)}
+            </span>
+            <div className="min-w-0 leading-tight">
+              <p className="truncate text-sm font-semibold text-white">{ROLE_LABELS[user.role]}</p>
+              <p className="text-xs text-white/60">Demo sign-in, sample data</p>
+            </div>
           </div>
         ) : null}
       </aside>
 
       <div className="flex min-h-screen min-w-0 flex-1 flex-col">
-        <header className="flex min-h-14 flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-2 md:px-6">
+        <header className="flex min-h-14 flex-wrap items-center justify-between gap-3 border-b border-line bg-white px-4 py-2 md:px-8">
           <p className="hidden text-sm text-ink-soft md:block">{formatToday()}</p>
           {user ? (
             <div className="flex flex-wrap items-center gap-3">
@@ -123,19 +130,19 @@ export default function AppLayout() {
               <button
                 type="button"
                 onClick={signOut}
-                className="rounded-lg border border-line px-3 py-1.5 text-sm font-semibold text-ink outline-none hover:bg-black/5 focus-visible:ring-2 focus-visible:ring-brand"
+                className="rounded-lg border border-line px-3 py-1.5 text-sm font-semibold text-ink outline-none transition-colors hover:bg-sidebar focus-visible:ring-2 focus-visible:ring-brand"
               >
                 Sign out
               </button>
             </div>
           ) : null}
         </header>
-        <main id="main" tabIndex={-1} className="flex-1 px-4 py-5 outline-none md:px-6">
+        <main id="main" tabIndex={-1} className="flex-1 px-4 py-6 outline-none md:px-8 md:py-8">
           <div className="mx-auto max-w-7xl">
             <Outlet />
           </div>
         </main>
-        <footer className="border-t border-line px-4 py-3 text-xs text-ink-soft md:px-6">
+        <footer className="px-4 py-4 text-xs text-ink-soft md:px-8">
           {HOTEL_NAME} · Staff dashboard
         </footer>
       </div>

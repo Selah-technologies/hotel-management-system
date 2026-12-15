@@ -19,6 +19,8 @@ import { formatMoney } from "../lib/formatMoney";
 import { netPaid } from "../lib/invoiceMath";
 import { PAYMENT_METHOD_LABELS } from "../lib/paymentLabels";
 import EmptyState from "../components/EmptyState";
+import LoadingState from "../components/LoadingState";
+import Notice from "../components/Notice";
 
 // Which form is open: none, the charge form, the payment form or the refund form.
 type Editor = "charge" | "payment" | "refund" | null;
@@ -50,9 +52,7 @@ export default function InvoiceDetailPage() {
     return (
       <div>
         {backLink}
-        <p role="status" className="text-sm text-ink-soft">
-          Loading invoice…
-        </p>
+        <LoadingState label="Loading invoice…" />
       </div>
     );
   }
@@ -118,9 +118,7 @@ export default function InvoiceDetailPage() {
       <SampleDataNotice />
 
       {notice && (
-        <p role="status" className="mb-4 rounded-lg border border-line bg-sidebar px-4 py-3 text-sm text-ink">
-          {notice}
-        </p>
+        <Notice>{notice}</Notice>
       )}
 
       {editor === "charge" && (

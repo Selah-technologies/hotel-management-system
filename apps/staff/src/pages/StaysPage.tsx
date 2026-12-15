@@ -14,6 +14,7 @@ import { formatDate } from "../lib/formatDate";
 import { latestCheckOut } from "../lib/stayDates";
 import { todayIso } from "../lib/today";
 import type { Reservation } from "../types/reservations";
+import LoadingState from "../components/LoadingState";
 
 function checkOutDateNote(reservation: Reservation): string {
   const out = latestCheckOut(reservation.rooms);
@@ -67,9 +68,7 @@ function Section({
       </h2>
 
       {loading && (
-        <p role="status" className="text-sm text-ink-soft">
-          Loading…
-        </p>
+        <LoadingState label="Loading…" />
       )}
 
       {!loading && error && (

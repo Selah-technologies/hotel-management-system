@@ -31,6 +31,8 @@ import type {
 } from "../types/maintenance";
 import type { Reservation } from "../types/reservations";
 import EmptyState from "../components/EmptyState";
+import LoadingState from "../components/LoadingState";
+import Notice from "../components/Notice";
 
 // What a manager can do next, by current status (the same order the backend allows).
 const NEXT_ACTIONS: Record<MaintenanceStatus, { label: string; to: MaintenanceStatus }[]> = {
@@ -236,9 +238,7 @@ export default function MaintenancePage() {
       <SampleDataNotice />
 
       {notice && (
-        <p role="status" className="mb-4 rounded-lg border border-line bg-sidebar px-4 py-3 text-sm text-ink">
-          {notice}
-        </p>
+        <Notice>{notice}</Notice>
       )}
 
       {affected.length > 0 && (
@@ -272,9 +272,7 @@ export default function MaintenancePage() {
       {showForm && (
         <>
           {rooms.loading && (
-            <p role="status" className="mb-4 text-sm text-ink-soft">
-              Loading rooms…
-            </p>
+            <LoadingState label="Loading rooms…" />
           )}
           {!rooms.loading && rooms.error && (
             <div role="alert" className="mb-4 rounded-xl border border-line bg-white p-6">
@@ -421,9 +419,7 @@ export default function MaintenancePage() {
           )}
 
           {requests.loading && (
-            <p role="status" className="text-sm text-ink-soft">
-              Loading maintenance issues…
-            </p>
+            <LoadingState label="Loading maintenance issues…" />
           )}
 
           {!requests.loading && requests.error && (

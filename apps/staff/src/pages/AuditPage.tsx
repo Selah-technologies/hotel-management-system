@@ -8,6 +8,7 @@ import { TABLE, TABLE_WRAP, TBODY, TD, TH, THEAD } from "../components/tableStyl
 import { useLoad } from "../hooks/useLoad";
 import { formatDateTime } from "../lib/formatDateTime";
 import EmptyState from "../components/EmptyState";
+import LoadingState from "../components/LoadingState";
 
 // The saved "before" or "after" values as readable text. Empty means there was nothing.
 function describeJson(value: Record<string, unknown> | null): string {
@@ -45,9 +46,7 @@ export default function AuditPage() {
       <SampleDataNotice />
 
       {loading && (
-        <p role="status" className="text-sm text-ink-soft">
-          Loading audit log…
-        </p>
+        <LoadingState label="Loading audit log…" />
       )}
 
       {!loading && error && (

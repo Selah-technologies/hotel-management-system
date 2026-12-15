@@ -17,6 +17,8 @@ import { useRooms } from "../hooks/useRooms";
 import { ROOM_STATUSES } from "../types/rooms";
 import type { Room, RoomStatus } from "../types/rooms";
 import type { RoomType } from "../types/roomTypes";
+import LoadingState from "../components/LoadingState";
+import Notice from "../components/Notice";
 
 type Filter = RoomStatus | "ALL";
 
@@ -182,9 +184,7 @@ function RoomForm(props: Omit<FieldsProps, "types">) {
   const types = useLoad(listRoomTypes);
   if (types.loading) {
     return (
-      <p role="status" className="mb-4 text-sm text-ink-soft">
-        Loading room types…
-      </p>
+      <LoadingState label="Loading room types…" />
     );
   }
   if (types.error || !types.data) {
@@ -264,9 +264,7 @@ export default function RoomsPage() {
       <SampleDataNotice />
 
       {notice && (
-        <p role="status" className="mb-4 rounded-lg border border-line bg-sidebar px-4 py-3 text-sm text-ink">
-          {notice}
-        </p>
+        <Notice>{notice}</Notice>
       )}
 
       {canManage && editor?.kind === "new" && (
@@ -277,9 +275,7 @@ export default function RoomsPage() {
       )}
 
       {loading && (
-        <p role="status" className="text-sm text-ink-soft">
-          Loading rooms…
-        </p>
+        <LoadingState label="Loading rooms…" />
       )}
 
       {!loading && error && (

@@ -15,6 +15,8 @@ import { describeGuests } from "../lib/describeGuests";
 import { formatMoney } from "../lib/formatMoney";
 import type { RoomType } from "../types/roomTypes";
 import EmptyState from "../components/EmptyState";
+import LoadingState from "../components/LoadingState";
+import Notice from "../components/Notice";
 
 // Which form is open: none, a new room type, or one row's edit or rate form.
 type Editor = { kind: "new" } | { kind: "edit"; id: string } | { kind: "rate"; id: string } | null;
@@ -344,9 +346,7 @@ export default function RoomTypesPage() {
       <SampleDataNotice />
 
       {notice && (
-        <p role="status" className="mb-4 rounded-lg border border-line bg-sidebar px-4 py-3 text-sm text-ink">
-          {notice}
-        </p>
+        <Notice>{notice}</Notice>
       )}
 
       {editor?.kind === "new" && (
@@ -360,9 +360,7 @@ export default function RoomTypesPage() {
       )}
 
       {loading && (
-        <p role="status" className="text-sm text-ink-soft">
-          Loading room types…
-        </p>
+        <LoadingState label="Loading room types…" />
       )}
 
       {!loading && error && (

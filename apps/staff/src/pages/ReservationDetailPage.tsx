@@ -15,6 +15,7 @@ import SampleDataNotice from "../components/SampleDataNotice";
 import { useLoad } from "../hooks/useLoad";
 import { describeGuests } from "../lib/describeGuests";
 import { formatStayRange } from "../lib/formatStay";
+import LoadingState from "../components/LoadingState";
 
 export default function ReservationDetailPage() {
   const { id = "" } = useParams();
@@ -43,9 +44,7 @@ export default function ReservationDetailPage() {
     return (
       <div>
         {backLink}
-        <p role="status" className="text-sm text-ink-soft">
-          Loading reservation…
-        </p>
+        <LoadingState label="Loading reservation…" />
       </div>
     );
   }

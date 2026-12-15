@@ -12,6 +12,8 @@ import { useLoad } from "../hooks/useLoad";
 import { formatDate } from "../lib/formatDate";
 import type { StaffUser, UserRole } from "../types/users";
 import EmptyState from "../components/EmptyState";
+import LoadingState from "../components/LoadingState";
+import Notice from "../components/Notice";
 
 type FormValues = { fullName: string; email: string; role: UserRole };
 type FormErrors = Partial<Record<"fullName" | "email", string>>;
@@ -136,9 +138,7 @@ export default function UsersPage() {
       <SampleDataNotice />
 
       {notice && (
-        <p role="status" className="mb-4 rounded-lg border border-line bg-sidebar px-4 py-3 text-sm text-ink">
-          {notice}
-        </p>
+        <Notice>{notice}</Notice>
       )}
 
       {showForm && (
@@ -218,9 +218,7 @@ export default function UsersPage() {
       )}
 
       {loading && (
-        <p role="status" className="text-sm text-ink-soft">
-          Loading accounts…
-        </p>
+        <LoadingState label="Loading accounts…" />
       )}
 
       {!loading && error && (

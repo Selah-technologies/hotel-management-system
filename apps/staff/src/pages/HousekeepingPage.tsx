@@ -7,6 +7,7 @@ import SampleDataNotice from "../components/SampleDataNotice";
 import TaskStatusBadge from "../components/TaskStatusBadge";
 import { useHousekeepingTasks } from "../hooks/useHousekeepingTasks";
 import { TASK_TYPE_LABELS } from "../types/housekeeping";
+import LoadingState from "../components/LoadingState";
 
 type Filter = "OPEN" | "DONE" | "ALL";
 
@@ -38,9 +39,7 @@ export default function HousekeepingPage() {
       <SampleDataNotice />
 
       {loading && (
-        <p role="status" className="text-sm text-ink-soft">
-          Loading tasks…
-        </p>
+        <LoadingState label="Loading tasks…" />
       )}
 
       {!loading && error && (

@@ -11,6 +11,8 @@ import SampleDataNotice from "../components/SampleDataNotice";
 import { TABLE, TABLE_WRAP, TBODY, TD, TH, THEAD } from "../components/tableStyles";
 import { useLoad } from "../hooks/useLoad";
 import EmptyState from "../components/EmptyState";
+import LoadingState from "../components/LoadingState";
+import Notice from "../components/Notice";
 
 type FormValues = { fullName: string; phone: string; email: string };
 type FormErrors = Partial<Record<keyof FormValues, string>>;
@@ -115,9 +117,7 @@ export default function GuestsPage() {
       <SampleDataNotice />
 
       {notice && (
-        <p role="status" className="mb-4 rounded-lg border border-line bg-sidebar px-4 py-3 text-sm text-ink">
-          {notice}
-        </p>
+        <Notice>{notice}</Notice>
       )}
 
       {canManage && showForm && (
@@ -181,9 +181,7 @@ export default function GuestsPage() {
       )}
 
       {loading && (
-        <p role="status" className="text-sm text-ink-soft">
-          Loading guests…
-        </p>
+        <LoadingState label="Loading guests…" />
       )}
 
       {!loading && error && (

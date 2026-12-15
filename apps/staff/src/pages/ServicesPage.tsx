@@ -11,6 +11,8 @@ import { useLoad } from "../hooks/useLoad";
 import { formatMoney, isMoneyText } from "../lib/formatMoney";
 import type { HotelService } from "../types/services";
 import EmptyState from "../components/EmptyState";
+import LoadingState from "../components/LoadingState";
+import Notice from "../components/Notice";
 
 // Which form is open: none, a new service, or one service's edit form.
 type Editor = { kind: "new" } | { kind: "edit"; id: string } | null;
@@ -223,9 +225,7 @@ export default function ServicesPage() {
       <SampleDataNotice />
 
       {notice && (
-        <p role="status" className="mb-4 rounded-lg border border-line bg-sidebar px-4 py-3 text-sm text-ink">
-          {notice}
-        </p>
+        <Notice>{notice}</Notice>
       )}
 
       {editor?.kind === "new" && <ServiceForm key="new" initial={null} onDone={finish} onCancel={() => setEditor(null)} />}
@@ -240,9 +240,7 @@ export default function ServicesPage() {
       )}
 
       {loading && (
-        <p role="status" className="text-sm text-ink-soft">
-          Loading services…
-        </p>
+        <LoadingState label="Loading services…" />
       )}
 
       {!loading && error && (
