@@ -1,7 +1,8 @@
 @import "tailwindcss";
 
 /* Colours live here only. Brand colours are TO BE CONFIRMED WITH HOTEL.
-   The token names match apps/staff so both apps feel like one product. */
+   The first group has the same names as apps/staff, so both apps feel like one product.
+   The second group is only for the public website. */
 @theme {
   --color-ink: #14141c;
   --color-ink-soft: #666672;
@@ -11,4 +12,35 @@
   --color-night-soft: #a8a8b3;
   --color-danger: #b42318;
   --font-sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+
+  /* Web only */
+  --color-paper: #f8f6f1;
+  --color-accent: #a9812f;
+  --color-accent-dark: #7d5d1c;
+  --color-accent-soft: #f3ead3;
+  --color-success: #1f7a4d;
+  --color-success-soft: #e5f4ec;
+  --color-warn: #8a5300;
+  --color-warn-soft: #fdf1dc;
+  --color-danger-soft: #fdecea;
+  --font-serif: Georgia, "Times New Roman", serif;
+}
+
+@layer base {
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-serif);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

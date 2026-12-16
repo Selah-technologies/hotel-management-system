@@ -17,3 +17,24 @@ export const MIN_PASSWORD_LENGTH = 10;
 // The hotel's cancellation policy text. TO BE CONFIRMED WITH HOTEL (handbook, workflow 3).
 // While it is null, the screens say the policy will be shown once it is confirmed.
 export const CANCELLATION_POLICY_TEXT: string | null = null;
+
+// The hero photo on the home page. TO BE CONFIRMED WITH HOTEL (handbook, Appendix A: photos).
+export const HERO_IMAGE_URL: string | null = null;
+
+// Shown in the footer and on the Contact page. All TO BE CONFIRMED WITH HOTEL.
+// An item that is null is simply not shown.
+export const CONTACT: {
+  address: string | null;
+  phone: string | null;
+  email: string | null;
+  mapUrl: string | null;
+} = {
+  address: null,
+  phone: null,
+  email: null,
+  mapUrl: null,
+};
+
+// While false, the Facilities page shows its examples with a "to be confirmed" note,
+// exactly like the handbook wireframe ("* examples only - TO BE CONFIRMED WITH HOTEL").
+export const CONTENT_CONFIRMED = false;
