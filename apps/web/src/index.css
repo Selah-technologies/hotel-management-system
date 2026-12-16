@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+/* Colours live here only. Brand colours are TO BE CONFIRMED WITH HOTEL.
+   The token names match apps/staff so both apps feel like one product. */
+@theme {
+  --color-ink: #14141c;
+  --color-ink-soft: #666672;
+  --color-line: #e6e6ea;
+  --color-night: #14141c;
+  --color-night-line: #2a2a35;
+  --color-night-soft: #a8a8b3;
+  --color-danger: #b42318;
+  --font-sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+}
