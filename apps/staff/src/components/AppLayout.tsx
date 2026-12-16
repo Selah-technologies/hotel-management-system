@@ -60,10 +60,10 @@ export default function AppLayout() {
         <nav
           id="main-nav"
           aria-label="Main"
-          className={`${menuOpen ? "block" : "hidden"} flex-1 overflow-y-auto px-3 pb-3 pt-1 md:block`}
+          className={`${menuOpen ? "block" : "hidden"} min-h-0 flex-1 overflow-y-auto px-3 pb-3 pt-1 md:block`}
         >
           {sections.map((section, index) => (
-            <div key={section.heading ?? "top"} className={index === 0 ? "" : "mt-5"}>
+            <div key={section.heading ?? "top"} className={index === 0 ? "" : "mt-4"}>
               {section.heading ? (
                 <p className="mb-1.5 px-3 text-xs font-semibold tracking-wide text-white/55">{section.heading}</p>
               ) : null}
@@ -74,7 +74,7 @@ export default function AppLayout() {
                       to={item.to}
                       onClick={() => setMenuOpen(false)}
                       className={({ isActive }) =>
-                        `relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brass ${
+                        `relative flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brass ${
                           isActive
                             ? "bg-white/12 font-semibold text-white before:absolute before:inset-y-1.5 before:left-0 before:w-1 before:rounded-full before:bg-brass"
                             : "text-white/80 hover:bg-white/8 hover:text-white"

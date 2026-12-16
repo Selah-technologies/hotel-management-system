@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import { ButtonLink } from "../components/Button";
 import PageHeader from "../components/PageHeader";
 
 export default function NotAllowedPage() {
@@ -8,9 +8,7 @@ export default function NotAllowedPage() {
         title="You are not allowed to open this page"
         description="Your role does not include access to it. If you need it, ask an administrator."
       />
-      <Link to="/dashboard" className="text-ink underline">
-        Go to Dashboard
-      </Link>
+      <ButtonLink to="/dashboard">Go to Dashboard</ButtonLink>
     </div>
   );
 }

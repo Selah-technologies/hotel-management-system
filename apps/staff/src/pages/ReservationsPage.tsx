@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router";
 import { listReservations } from "../api/reservations";
 import { hasAnyPermission } from "../auth/permissions";
 import { useAuth } from "../auth/useAuth";
+import Avatar from "../components/Avatar";
 import Button, { ButtonLink } from "../components/Button";
 import { INPUT_CLASS } from "../components/FormField";
 import PageHeader from "../components/PageHeader";
@@ -175,7 +176,12 @@ export default function ReservationsPage() {
                             {item.code}
                           </Link>
                         </td>
-                        <td className={`${TD} font-medium text-ink`}>{item.guest.fullName}</td>
+                        <td className={`${TD} font-medium text-ink`}>
+                          <span className="flex items-center gap-2.5">
+                            <Avatar name={item.guest.fullName} />
+                            {item.guest.fullName}
+                          </span>
+                        </td>
                         <td className={TD}>
                           <RoomChip>
                             {item.rooms.map((entry) => entry.room.roomNumber).join(", ")}

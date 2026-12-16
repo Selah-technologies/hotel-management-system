@@ -1,15 +1,27 @@
 import { useState } from "react";
 import { hasAnyPermission } from "../auth/permissions";
 import { useAuth } from "../auth/useAuth";
+import Avatar from "../components/Avatar";
 import Button from "../components/Button";
+import { CARD } from "../components/cardStyles";
+import FilterTabs from "../components/FilterTabs";
 import PageHeader from "../components/PageHeader";
 import SampleDataNotice from "../components/SampleDataNotice";
 import TaskStatusBadge from "../components/TaskStatusBadge";
 import { useHousekeepingTasks } from "../hooks/useHousekeepingTasks";
 import { TASK_TYPE_LABELS } from "../types/housekeeping";
+import type { TaskStatus } from "../types/housekeeping";
 import LoadingState from "../components/LoadingState";
 
 type Filter = "OPEN" | "DONE" | "ALL";
+
+// The coloured edge of each task card (same colours as the status badge).
+const TASK_BAR: Record<TaskStatus, string> = {
+  PENDING: "bg-orange-400",
+  IN_PROGRESS: "bg-yellow-400",
+  DONE: "bg-green-500",
+  CANCELLED: "bg-slate-300",
+};
 
 export default function HousekeepingPage() {
   const { user } = useAuth();
@@ -53,17 +65,8 @@ export default function HousekeepingPage() {
 
       {!loading && !error && (
         <>
-          <div className="mb-4 flex flex-wrap gap-2">
-            {filterButtons.map((button) => (
-              <Button
-                key={button.value}
-                variant={filter === button.value ? "primary" : "secondary"}
-                aria-pressed={filter === button.value}
-                onClick={() => setFilter(button.value)}
-              >
-                {button.label} ({button.count})
-              </Button>
-            ))}
+          <div className="mb-4">
+            <FilterTabs label="Filter tasks" options={filterButtons} value={filter} onChange={setFilter} />
           </div>
 
           {actionError && (
@@ -77,15 +80,17 @@ export default function HousekeepingPage() {
           ) : (
             <ul className="grid gap-4 md:grid-cols-2">
               {visible.map((task) => (
-                <li key={task.id} className="rounded-xl border border-line bg-white p-5">
+                <li key={task.id} className={`${CARD} relative overflow-hidden p-5 pl-6`}>
+                  <span aria-hidden="true" className={`absolute inset-y-0 left-0 w-1.5 ${TASK_BAR[task.status]}`} />
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <p className="text-2xl font-bold text-ink">Room {task.room.roomNumber}</p>
+                      <p className="font-display text-3xl font-semibold text-ink">Room {task.room.roomNumber}</p>
                       <p className="text-sm text-ink-soft">{TASK_TYPE_LABELS[task.type]}</p>
                     </div>
                     <TaskStatusBadge status={task.status} />
                   </div>
-                  <p className="mt-3 text-sm text-ink-soft">
+                  <p className="mt-3 flex items-center gap-2 text-sm text-ink-soft">
+                    {task.assignedTo ? <Avatar name={task.assignedTo.fullName} className="size-6 text-[10px]" /> : null}
                     Assigned to: {task.assignedTo?.fullName ?? "Not assigned"}
                   </p>
                   {task.notes ? <p className="mt-1 text-sm text-ink-soft">{task.notes}</p> : null}

@@ -4,6 +4,7 @@ import { ApiError } from "../api/client";
 import { checkIn, checkOut, listArrivals, listInHouse } from "../api/stays";
 import { hasAnyPermission } from "../auth/permissions";
 import { useAuth } from "../auth/useAuth";
+import Avatar from "../components/Avatar";
 import Button from "../components/Button";
 import PageHeader from "../components/PageHeader";
 import ReservationStatusBadge from "../components/ReservationStatusBadge";
@@ -58,7 +59,7 @@ function Section({
 }: SectionProps) {
   return (
     <section>
-      <h2 className="mb-3 flex items-center gap-2 text-lg font-semibold text-ink">
+      <h2 className="mb-3 flex items-center gap-2 font-display text-xl font-semibold text-ink">
         {title}
         {items && !error && (
           <span className="rounded-full bg-sidebar px-2 py-0.5 text-xs font-semibold text-ink-soft">
@@ -91,11 +92,12 @@ function Section({
             return (
               <li
                 key={item.id}
-                className={`flex flex-col gap-3 rounded-xl border bg-white p-4 sm:flex-row sm:items-center ${
+                className={`flex flex-col gap-3 rounded-xl border bg-white p-4 shadow-[0_1px_2px_rgba(11,61,62,0.06)] sm:flex-row sm:items-center ${
                   urgent ? "border-red-300" : "border-line"
                 }`}
               >
                 <div className="flex min-w-0 flex-1 items-center gap-4">
+                  <Avatar name={item.guest.fullName} className="size-10 text-sm" />
                   <RoomChip>{item.rooms.map((entry) => entry.room.roomNumber).join(", ")}</RoomChip>
                   <div className="min-w-0">
                     <Link
@@ -104,14 +106,16 @@ function Section({
                     >
                       {item.guest.fullName}
                     </Link>
-                    <p className="truncate text-xs text-ink-soft">{item.code}</p>
+                    <p className="flex items-center gap-2 text-xs text-ink-soft">
+                      {item.code}
+                      <ReservationStatusBadge status={item.status} />
+                    </p>
                     <p className={`text-sm ${urgent ? "font-semibold text-danger" : "text-ink-soft"}`}>
                       {note(item)}
                     </p>
                   </div>
                 </div>
                 <div className="flex items-center gap-3 sm:justify-end">
-                  <ReservationStatusBadge status={item.status} />
                   {onAction && (
                     <Button
                       variant={actionVariant}

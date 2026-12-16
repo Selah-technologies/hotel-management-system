@@ -167,7 +167,7 @@ export default function NewReservationPage() {
         <form
           onSubmit={handleSubmit}
           noValidate
-          className="max-w-2xl rounded-xl border border-line bg-white p-5"
+          className="max-w-2xl rounded-xl border border-line border-t-4 border-t-brand bg-white p-5 shadow-[0_1px_2px_rgba(11,61,62,0.06)]"
         >
           <div className="grid gap-4 md:grid-cols-2">
             <div className="md:col-span-2">

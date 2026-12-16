@@ -174,7 +174,7 @@ export default function ReservationDetailPage() {
 
       {canCancel && confirming && (
         <form onSubmit={handleCancel} className="mt-4 max-w-2xl rounded-xl border border-red-300 bg-white p-5">
-          <h2 className="text-base font-semibold text-ink">Cancel this reservation?</h2>
+          <h2 className="font-display text-xl font-semibold text-ink">Cancel this reservation?</h2>
           <p className="mt-1 text-sm text-ink-soft">
             Cancellation fees and refunds are not handled here yet (TO BE CONFIRMED WITH HOTEL).
           </p>

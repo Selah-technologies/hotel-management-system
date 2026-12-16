@@ -155,98 +155,125 @@ function SettingsForm({ initial }: { initial: HotelSettings }) {
     }
   }
 
+  // One white card per topic, so the page reads as three short forms instead of one long one.
+  const section = "rounded-xl border border-line bg-white p-5 shadow-[0_1px_2px_rgba(11,61,62,0.06)]";
+
   return (
-    <form onSubmit={handleSubmit} noValidate className="max-w-2xl rounded-xl border border-line bg-white p-5">
-      <div className="grid gap-4 md:grid-cols-2">
-        <div className="md:col-span-2">
-          <FormField id={idOf("hotelName")} label="Hotel name" error={errors.hotelName}>
+    <form onSubmit={handleSubmit} noValidate className="max-w-3xl space-y-4">
+      <section aria-labelledby="settings-hotel" className={section}>
+        <h2 id="settings-hotel" className="font-display text-xl font-semibold text-ink">
+          Hotel
+        </h2>
+        <p className="mb-4 mt-1 text-sm text-ink-soft">The name and the time zone the hotel works in.</p>
+        <div className="grid gap-4 md:grid-cols-2">
+          <div className="md:col-span-2">
+            <FormField id={idOf("hotelName")} label="Hotel name" error={errors.hotelName}>
+              <input
+                {...fieldProps(idOf("hotelName"), errors.hotelName)}
+                type="text"
+                autoComplete="off"
+                value={values.hotelName}
+                onChange={(event) => setField("hotelName", event.target.value)}
+                className={INPUT_CLASS}
+              />
+            </FormField>
+          </div>
+          <FormField id={idOf("timezone")} label="Time zone" error={errors.timezone}>
             <input
-              {...fieldProps(idOf("hotelName"), errors.hotelName)}
+              {...fieldProps(idOf("timezone"), errors.timezone)}
               type="text"
               autoComplete="off"
-              value={values.hotelName}
-              onChange={(event) => setField("hotelName", event.target.value)}
+              value={values.timezone}
+              onChange={(event) => setField("timezone", event.target.value)}
               className={INPUT_CLASS}
             />
           </FormField>
         </div>
-        <FormField id={idOf("timezone")} label="Time zone" error={errors.timezone}>
-          <input
-            {...fieldProps(idOf("timezone"), errors.timezone)}
-            type="text"
-            autoComplete="off"
-            value={values.timezone}
-            onChange={(event) => setField("timezone", event.target.value)}
-            className={INPUT_CLASS}
-          />
-        </FormField>
-        <FormField id={idOf("currency")} label="Currency code" error={errors.currency}>
-          <input
-            {...fieldProps(idOf("currency"), errors.currency)}
-            type="text"
-            autoComplete="off"
-            maxLength={3}
-            value={values.currency}
-            onChange={(event) => setField("currency", event.target.value)}
-            className={INPUT_CLASS}
-          />
-        </FormField>
-        <FormField id={idOf("checkInTime")} label="Check-in time" error={errors.checkInTime}>
-          <input
-            {...fieldProps(idOf("checkInTime"), errors.checkInTime)}
-            type="time"
-            value={values.checkInTime}
-            onChange={(event) => setField("checkInTime", event.target.value)}
-            className={INPUT_CLASS}
-          />
-        </FormField>
-        <FormField id={idOf("checkOutTime")} label="Check-out time" error={errors.checkOutTime}>
-          <input
-            {...fieldProps(idOf("checkOutTime"), errors.checkOutTime)}
-            type="time"
-            value={values.checkOutTime}
-            onChange={(event) => setField("checkOutTime", event.target.value)}
-            className={INPUT_CLASS}
-          />
-        </FormField>
-        <FormField
-          id={idOf("freeCancellationHours")}
-          label="Free cancellation until (hours before arrival, optional)"
-          error={errors.freeCancellationHours}
-        >
-          <input
-            {...fieldProps(idOf("freeCancellationHours"), errors.freeCancellationHours)}
-            type="number"
-            min={0}
-            value={values.freeCancellationHours}
-            onChange={(event) => setField("freeCancellationHours", event.target.value)}
-            className={INPUT_CLASS}
-          />
-        </FormField>
-        <FormField id={idOf("taxRatePercent")} label="Tax rate in percent (optional)" error={errors.taxRatePercent}>
-          <input
-            {...fieldProps(idOf("taxRatePercent"), errors.taxRatePercent)}
-            type="number"
-            min={0}
-            max={100}
-            step="0.01"
-            value={values.taxRatePercent}
-            onChange={(event) => setField("taxRatePercent", event.target.value)}
-            className={INPUT_CLASS}
-          />
-        </FormField>
-      </div>
+      </section>
+
+      <section aria-labelledby="settings-times" className={section}>
+        <h2 id="settings-times" className="font-display text-xl font-semibold text-ink">
+          Check-in and check-out
+        </h2>
+        <p className="mb-4 mt-1 text-sm text-ink-soft">The usual times guests arrive and leave.</p>
+        <div className="grid gap-4 md:grid-cols-2">
+          <FormField id={idOf("checkInTime")} label="Check-in time" error={errors.checkInTime}>
+            <input
+              {...fieldProps(idOf("checkInTime"), errors.checkInTime)}
+              type="time"
+              value={values.checkInTime}
+              onChange={(event) => setField("checkInTime", event.target.value)}
+              className={INPUT_CLASS}
+            />
+          </FormField>
+          <FormField id={idOf("checkOutTime")} label="Check-out time" error={errors.checkOutTime}>
+            <input
+              {...fieldProps(idOf("checkOutTime"), errors.checkOutTime)}
+              type="time"
+              value={values.checkOutTime}
+              onChange={(event) => setField("checkOutTime", event.target.value)}
+              className={INPUT_CLASS}
+            />
+          </FormField>
+        </div>
+      </section>
+
+      <section aria-labelledby="settings-money" className={section}>
+        <h2 id="settings-money" className="font-display text-xl font-semibold text-ink">
+          Money and cancellation
+        </h2>
+        <p className="mb-4 mt-1 text-sm text-ink-soft">Values the billing and cancellation rules read.</p>
+        <div className="grid gap-4 md:grid-cols-2">
+          <FormField id={idOf("currency")} label="Currency code" error={errors.currency}>
+            <input
+              {...fieldProps(idOf("currency"), errors.currency)}
+              type="text"
+              autoComplete="off"
+              maxLength={3}
+              value={values.currency}
+              onChange={(event) => setField("currency", event.target.value)}
+              className={INPUT_CLASS}
+            />
+          </FormField>
+          <FormField id={idOf("taxRatePercent")} label="Tax rate in percent (optional)" error={errors.taxRatePercent}>
+            <input
+              {...fieldProps(idOf("taxRatePercent"), errors.taxRatePercent)}
+              type="number"
+              min={0}
+              max={100}
+              step="0.01"
+              value={values.taxRatePercent}
+              onChange={(event) => setField("taxRatePercent", event.target.value)}
+              className={INPUT_CLASS}
+            />
+          </FormField>
+          <div className="md:col-span-2">
+            <FormField
+              id={idOf("freeCancellationHours")}
+              label="Free cancellation until (hours before arrival, optional)"
+              error={errors.freeCancellationHours}
+            >
+              <input
+                {...fieldProps(idOf("freeCancellationHours"), errors.freeCancellationHours)}
+                type="number"
+                min={0}
+                value={values.freeCancellationHours}
+                onChange={(event) => setField("freeCancellationHours", event.target.value)}
+                className={INPUT_CLASS}
+              />
+            </FormField>
+          </div>
+        </div>
+      </section>
 
       {formError ? (
-        <p role="alert" className="mt-4 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-danger">
+        <p role="alert" className="rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-danger">
           {formError}
         </p>
       ) : null}
-      {notice ? (
-        <Notice className="mt-4">{notice}</Notice>
-      ) : null}
+      {notice ? <Notice className="">{notice}</Notice> : null}
 
-      <div className="mt-5 flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" disabled={submitting || !changed}>
           {submitting ? "Saving…" : "Save settings"}
         </Button>

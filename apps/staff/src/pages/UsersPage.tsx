@@ -3,6 +3,7 @@ import type { FormEvent } from "react";
 import { ApiError } from "../api/client";
 import { createUser, listUsers, setUserActive } from "../api/users";
 import { ROLE_LABELS, STAFF_ROLES } from "../auth/standInUser";
+import Avatar from "../components/Avatar";
 import Button from "../components/Button";
 import FormField, { fieldProps, INPUT_CLASS } from "../components/FormField";
 import PageHeader from "../components/PageHeader";
@@ -36,10 +37,11 @@ function validate(values: FormValues): FormErrors {
 function ActiveBadge({ active }: { active: boolean }) {
   return (
     <span
-      className={`inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${
         active ? "bg-green-100 text-green-900" : "bg-slate-100 text-slate-900"
       }`}
     >
+      <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
       {active ? "Active" : "Inactive"}
     </span>
   );
@@ -145,9 +147,9 @@ export default function UsersPage() {
         <form
           onSubmit={handleSubmit}
           noValidate
-          className="mb-6 max-w-2xl rounded-xl border border-line bg-white p-5"
+          className="mb-6 max-w-2xl rounded-xl border border-line border-t-4 border-t-brand bg-white p-5 shadow-[0_1px_2px_rgba(11,61,62,0.06)]"
         >
-          <h2 className="mb-4 text-base font-semibold text-ink">New staff account</h2>
+          <h2 className="mb-4 font-display text-xl font-semibold text-ink">New staff account</h2>
           <div className="grid gap-4 md:grid-cols-2">
             <div className="md:col-span-2">
               <FormField id="user-fullName" label="Full name" error={errors.fullName}>
@@ -257,7 +259,12 @@ export default function UsersPage() {
                 ) : (
                   users.map((item) => (
                     <tr key={item.id} className={item.isActive ? "hover:bg-sidebar" : "bg-sidebar/50"}>
-                      <td className={`${TD} font-semibold text-ink`}>{item.fullName}</td>
+                      <td className={`${TD} font-semibold text-ink`}>
+                        <span className="flex items-center gap-2.5">
+                          <Avatar name={item.fullName} />
+                          {item.fullName}
+                        </span>
+                      </td>
                       <td className={`${TD} text-ink-soft`}>{item.email}</td>
                       <td className={TD}>
                         <span className="inline-block whitespace-nowrap rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-900">

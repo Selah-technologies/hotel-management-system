@@ -118,8 +118,8 @@ function RoomTypeForm({ initial, onDone, onCancel }: TypeFormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="mb-6 max-w-2xl rounded-xl border border-line bg-white p-5">
-      <h2 className="mb-4 text-base font-semibold text-ink">
+    <form onSubmit={handleSubmit} noValidate className="mb-6 max-w-2xl rounded-xl border border-line border-t-4 border-t-brand bg-white p-5 shadow-[0_1px_2px_rgba(11,61,62,0.06)]">
+      <h2 className="mb-4 font-display text-xl font-semibold text-ink">
         {isNew ? "New room type" : `Edit ${initial.name}`}
       </h2>
       <div className="grid gap-4 md:grid-cols-2">
@@ -260,8 +260,8 @@ function RateForm({ roomType, onDone, onCancel }: RateFormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="mb-6 max-w-md rounded-xl border border-line bg-white p-5">
-      <h2 className="mb-1 text-base font-semibold text-ink">Change rate for {roomType.name}</h2>
+    <form onSubmit={handleSubmit} noValidate className="mb-6 max-w-md rounded-xl border border-line border-t-4 border-t-brand bg-white p-5 shadow-[0_1px_2px_rgba(11,61,62,0.06)]">
+      <h2 className="mb-1 font-display text-xl font-semibold text-ink">Change rate for {roomType.name}</h2>
       <p className="mb-4 text-sm text-ink-soft">
         Now {formatMoney(roomType.baseRate)} per night. Existing reservations keep the price they were booked at.
       </p>
@@ -400,7 +400,7 @@ export default function RoomTypesPage() {
                       <p className="font-semibold text-ink">{item.name}</p>
                       {item.description ? <p className="text-xs text-ink-soft">{item.description}</p> : null}
                     </td>
-                    <td className={`${TD} whitespace-nowrap font-semibold tabular-nums text-ink`}>
+                    <td className={`${TD} whitespace-nowrap font-display text-lg font-semibold tabular-nums text-ink`}>
                       {formatMoney(item.baseRate)}
                     </td>
                     <td className={`${TD} text-ink-soft`}>
@@ -410,10 +410,11 @@ export default function RoomTypesPage() {
                     <td className={`${TD} tabular-nums text-ink-soft`}>{roomCount(item.name)}</td>
                     <td className={TD}>
                       <span
-                        className={`inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                        className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                           item.isActive ? "bg-green-100 text-green-900" : "bg-slate-100 text-slate-900"
                         }`}
                       >
+                        <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
                         {item.isActive ? "Active" : "Inactive"}
                       </span>
                     </td>

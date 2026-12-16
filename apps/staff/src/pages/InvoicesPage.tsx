@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { listInvoices } from "../api/invoices";
+import Avatar from "../components/Avatar";
 import Button, { ButtonLink } from "../components/Button";
 import { InvoiceStatusBadge, invoiceStatusLabel } from "../components/InvoiceBadges";
+import FilterTabs from "../components/FilterTabs";
 import PageHeader from "../components/PageHeader";
 import RoomChip from "../components/RoomChip";
 import SampleDataNotice from "../components/SampleDataNotice";
@@ -57,18 +59,8 @@ export default function InvoicesPage() {
 
       {!loading && !error && (
         <>
-          <div className="mb-4 flex flex-wrap gap-2">
-            {filterButtons.map((button) => (
-              <Button
-                key={button.value}
-                size="sm"
-                variant={filter === button.value ? "primary" : "secondary"}
-                aria-pressed={filter === button.value}
-                onClick={() => setFilter(button.value)}
-              >
-                {button.label} ({button.count})
-              </Button>
-            ))}
+          <div className="mb-4">
+            <FilterTabs label="Filter invoices by status" options={filterButtons} value={filter} onChange={setFilter} />
           </div>
 
           <p role="status" className="mb-2 text-sm text-ink-soft">
@@ -99,7 +91,12 @@ export default function InvoicesPage() {
                   visible.map((item) => (
                     <tr key={item.id} className="hover:bg-sidebar">
                       <td className={`${TD} whitespace-nowrap font-semibold text-ink`}>{item.invoiceNumber}</td>
-                      <td className={TD}>{item.guestName}</td>
+                      <td className={TD}>
+                        <span className="flex items-center gap-2.5">
+                          <Avatar name={item.guestName} />
+                          {item.guestName}
+                        </span>
+                      </td>
                       <td className={TD}>
                         <RoomChip>{item.roomNumber}</RoomChip>
                       </td>

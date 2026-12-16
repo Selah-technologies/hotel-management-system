@@ -48,6 +48,14 @@ const NEXT_ACTIONS: Record<MaintenanceStatus, { label: string; to: MaintenanceSt
   CANCELLED: [],
 };
 
+// A coloured edge on open issues, so the serious ones stand out as you scan down the list.
+const SEVERITY_STRIPE: Record<Severity, string> = {
+  LOW: "shadow-[inset_4px_0_0_0_#94a3b8]",
+  MEDIUM: "shadow-[inset_4px_0_0_0_#facc15]",
+  HIGH: "shadow-[inset_4px_0_0_0_#ef4444]",
+  CRITICAL: "shadow-[inset_4px_0_0_0_#b91c1c]",
+};
+
 const isClosed = (item: MaintenanceRequest) =>
   item.status === "RESOLVED" || item.status === "CANCELLED";
 
@@ -286,9 +294,9 @@ export default function MaintenancePage() {
             <form
               onSubmit={handleSubmit}
               noValidate
-              className="mb-6 max-w-2xl rounded-xl border border-line bg-white p-5"
+              className="mb-6 max-w-2xl rounded-xl border border-line border-t-4 border-t-brand bg-white p-5 shadow-[0_1px_2px_rgba(11,61,62,0.06)]"
             >
-              <h2 className="mb-4 text-base font-semibold text-ink">Report an issue</h2>
+              <h2 className="mb-4 font-display text-xl font-semibold text-ink">Report an issue</h2>
               <div className="grid gap-4 md:grid-cols-2">
                 <div className="md:col-span-2">
                   <FormField id="maint-title" label="What is wrong?" error={errors.title}>
@@ -458,7 +466,7 @@ export default function MaintenancePage() {
                     ) : (
                       rows.map((item) => (
                         <tr key={item.id} className={isClosed(item) ? "bg-sidebar/50" : "hover:bg-sidebar"}>
-                          <td className={TD}>
+                          <td className={`${TD} ${isClosed(item) ? "" : SEVERITY_STRIPE[item.severity]}`}>
                             <p className="font-semibold text-ink">{item.title}</p>
                             {item.description ? (
                               <p className="mt-0.5 text-xs text-ink-soft">{item.description}</p>
