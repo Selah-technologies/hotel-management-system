@@ -18,8 +18,9 @@ export function InvoiceStatusBadge({ status }: { status: InvoiceStatus }) {
   const style = STYLES[status];
   return (
     <span
-      className={`inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${style.classes}`}
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${style.classes}`}
     >
+      <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
       {style.label}
     </span>
   );

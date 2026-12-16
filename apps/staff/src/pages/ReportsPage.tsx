@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { hasAnyPermission } from "../auth/permissions";
 import { useAuth } from "../auth/useAuth";
+import NavIcon from "../components/NavIcon";
 import PageHeader from "../components/PageHeader";
 import { REPORTS } from "../reports";
 
@@ -20,10 +21,18 @@ export default function ReportsPage() {
             <li key={report.slug}>
               <Link
                 to={`/reports/${report.slug}`}
-                className="block rounded-xl border border-line bg-white p-5 outline-none transition-colors hover:border-brand hover:bg-sidebar focus-visible:ring-2 focus-visible:ring-brand"
+                className="group flex h-full items-start gap-4 rounded-xl border border-line bg-white p-5 shadow-[0_1px_2px_rgba(11,61,62,0.06)] outline-none transition hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-md focus-visible:ring-2 focus-visible:ring-brand"
               >
-                <h2 className="text-base font-semibold text-ink">{report.title}</h2>
-                <p className="mt-1 text-sm text-ink-soft">{report.description}</p>
+                <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-brand/10 text-brand">
+                  <NavIcon to="/reports" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-display text-xl font-semibold text-ink">{report.title}</span>
+                  <span className="mt-1 block text-sm text-ink-soft">{report.description}</span>
+                  <span className="mt-3 inline-block text-sm font-semibold text-brand group-hover:underline">
+                    Open report
+                  </span>
+                </span>
               </Link>
             </li>
           ))}

@@ -30,18 +30,18 @@ export default function KpiCard({ label, value, note, tone, icon, to }: KpiCardP
       </span>
       <span className="min-w-0">
         <span className="block text-sm text-ink-soft">{label}</span>
-        <span className="mt-0.5 block text-3xl font-semibold tabular-nums text-ink">{value}</span>
+        <span className="mt-0.5 block font-display text-4xl font-semibold tabular-nums text-ink">{value}</span>
         {note ? <span className="mt-0.5 block text-xs text-ink-soft">{note}</span> : null}
       </span>
     </>
   );
 
-  const base = `flex items-start gap-4 ${CARD} p-5`;
+  const base = `flex items-start gap-3 md:gap-4 ${CARD} p-4 md:p-5`;
   if (!to) return <div className={base}>{content}</div>;
   return (
     <Link
       to={to}
-      className={`${base} outline-none transition-colors hover:bg-sidebar focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2`}
+      className={`${base} outline-none transition hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-md focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2`}
     >
       {content}
     </Link>

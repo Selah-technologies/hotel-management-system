@@ -7,6 +7,7 @@ import { useLoad } from "../hooks/useLoad";
 import { formatMoney } from "../lib/formatMoney";
 import Button from "./Button";
 import FormField, { fieldProps, INPUT_CLASS } from "./FormField";
+import LoadingState from "./LoadingState";
 
 type AddChargeFormProps = {
   invoiceId: string;
@@ -56,9 +57,7 @@ export default function AddChargeForm({ invoiceId, onDone, onCancel }: AddCharge
 
   if (services.loading) {
     return (
-      <p role="status" className="mb-4 text-sm text-ink-soft">
-        Loading services…
-      </p>
+      <LoadingState label="Loading services…" />
     );
   }
 
@@ -74,8 +73,8 @@ export default function AddChargeForm({ invoiceId, onDone, onCancel }: AddCharge
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="mb-6 max-w-2xl rounded-xl border border-line bg-white p-5">
-      <h2 className="mb-4 text-base font-semibold text-ink">Add a service charge</h2>
+    <form onSubmit={handleSubmit} noValidate className="mb-6 max-w-2xl rounded-xl border border-line border-t-4 border-t-brand bg-white p-5 shadow-[0_1px_2px_rgba(11,61,62,0.06)]">
+      <h2 className="mb-4 font-display text-xl font-semibold text-ink">Add a service charge</h2>
       <div className="grid gap-4 md:grid-cols-2">
         <FormField id="charge-serviceId" label="Service" error={errors.serviceId}>
           <select

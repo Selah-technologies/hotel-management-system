@@ -11,12 +11,12 @@ type Size = "md" | "sm";
 function classesFor(variant: Variant, size: Size, extra?: string): string {
   const look =
     variant === "primary"
-      ? "bg-brand text-white hover:bg-brand/90"
+      ? "bg-brand text-white shadow-sm hover:bg-deep"
       : variant === "secondary"
-        ? "border border-line bg-white text-ink hover:bg-sidebar"
+        ? "border border-line bg-white text-ink hover:border-brand/40 hover:bg-sidebar"
         : "text-danger hover:bg-red-50";
   const height = size === "md" ? "min-h-10 px-4" : "min-h-8 px-3";
-  return `inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 ${look} ${height} ${extra ?? ""}`;
+  return `inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-semibold outline-none transition active:translate-y-px focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 ${look} ${height} ${extra ?? ""}`;
 }
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {

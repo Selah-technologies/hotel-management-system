@@ -1,5 +1,6 @@
 import { Fragment, useState } from "react";
 import { listAuditLogs } from "../api/audit";
+import Avatar from "../components/Avatar";
 import Button from "../components/Button";
 import { INPUT_CLASS } from "../components/FormField";
 import PageHeader from "../components/PageHeader";
@@ -8,6 +9,7 @@ import { TABLE, TABLE_WRAP, TBODY, TD, TH, THEAD } from "../components/tableStyl
 import { useLoad } from "../hooks/useLoad";
 import { formatDateTime } from "../lib/formatDateTime";
 import EmptyState from "../components/EmptyState";
+import LoadingState from "../components/LoadingState";
 
 // The saved "before" or "after" values as readable text. Empty means there was nothing.
 function describeJson(value: Record<string, unknown> | null): string {
@@ -45,9 +47,7 @@ export default function AuditPage() {
       <SampleDataNotice />
 
       {loading && (
-        <p role="status" className="text-sm text-ink-soft">
-          Loading audit log…
-        </p>
+        <LoadingState label="Loading audit log…" />
       )}
 
       {!loading && error && (
@@ -136,7 +136,12 @@ export default function AuditPage() {
                       <Fragment key={item.id}>
                         <tr className="hover:bg-sidebar">
                           <td className={`${TD} whitespace-nowrap text-ink-soft`}>{formatDateTime(item.createdAt)}</td>
-                          <td className={`${TD} font-semibold text-ink`}>{item.actor?.fullName ?? "System"}</td>
+                          <td className={`${TD} font-semibold text-ink`}>
+                            <span className="flex items-center gap-2.5">
+                              <Avatar name={item.actor?.fullName ?? "System"} />
+                              {item.actor?.fullName ?? "System"}
+                            </span>
+                          </td>
                           <td className={`${TD} whitespace-nowrap`}>
                             <code className="rounded bg-sidebar px-1.5 py-0.5 text-xs text-ink">{item.action}</code>
                           </td>

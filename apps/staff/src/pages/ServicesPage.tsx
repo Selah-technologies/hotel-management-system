@@ -11,6 +11,8 @@ import { useLoad } from "../hooks/useLoad";
 import { formatMoney, isMoneyText } from "../lib/formatMoney";
 import type { HotelService } from "../types/services";
 import EmptyState from "../components/EmptyState";
+import LoadingState from "../components/LoadingState";
+import Notice from "../components/Notice";
 
 // Which form is open: none, a new service, or one service's edit form.
 type Editor = { kind: "new" } | { kind: "edit"; id: string } | null;
@@ -85,8 +87,8 @@ function ServiceForm({ initial, onDone, onCancel }: FormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="mb-6 max-w-2xl rounded-xl border border-line bg-white p-5">
-      <h2 className="mb-4 text-base font-semibold text-ink">{isNew ? "New service" : `Edit ${initial.name}`}</h2>
+    <form onSubmit={handleSubmit} noValidate className="mb-6 max-w-2xl rounded-xl border border-line border-t-4 border-t-brand bg-white p-5 shadow-[0_1px_2px_rgba(11,61,62,0.06)]">
+      <h2 className="mb-4 font-display text-xl font-semibold text-ink">{isNew ? "New service" : `Edit ${initial.name}`}</h2>
       <div className="grid gap-4 md:grid-cols-2">
         <FormField id="svc-name" label="Name" error={errors.name}>
           <input
@@ -223,9 +225,7 @@ export default function ServicesPage() {
       <SampleDataNotice />
 
       {notice && (
-        <p role="status" className="mb-4 rounded-lg border border-line bg-sidebar px-4 py-3 text-sm text-ink">
-          {notice}
-        </p>
+        <Notice>{notice}</Notice>
       )}
 
       {editor?.kind === "new" && <ServiceForm key="new" initial={null} onDone={finish} onCancel={() => setEditor(null)} />}
@@ -240,9 +240,7 @@ export default function ServicesPage() {
       )}
 
       {loading && (
-        <p role="status" className="text-sm text-ink-soft">
-          Loading services…
-        </p>
+        <LoadingState label="Loading services…" />
       )}
 
       {!loading && error && (
@@ -283,16 +281,17 @@ export default function ServicesPage() {
                         <p className="font-semibold text-ink">{item.name}</p>
                         {item.description ? <p className="text-xs text-ink-soft">{item.description}</p> : null}
                       </td>
-                      <td className={`${TD} whitespace-nowrap font-semibold tabular-nums text-ink`}>
+                      <td className={`${TD} whitespace-nowrap font-display text-lg font-semibold tabular-nums text-ink`}>
                         {formatMoney(item.price)}
                       </td>
                       <td className={TD}>
                         <span
-                          className={`inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                          className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                             item.isActive ? "bg-green-100 text-green-900" : "bg-slate-100 text-slate-900"
                           }`}
                         >
-                          {item.isActive ? "Active" : "Inactive"}
+                          <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
+                        {item.isActive ? "Active" : "Inactive"}
                         </span>
                       </td>
                       <td className={TD}>
