@@ -11,6 +11,7 @@ import { TABLE, TABLE_WRAP, TBODY, TD, TH, THEAD } from "../components/tableStyl
 import { useLoad } from "../hooks/useLoad";
 import { formatDate } from "../lib/formatDate";
 import type { StaffUser, UserRole } from "../types/users";
+import EmptyState from "../components/EmptyState";
 
 type FormValues = { fullName: string; email: string; role: UserRole };
 type FormErrors = Partial<Record<"fullName" | "email", string>>;
@@ -252,7 +253,7 @@ export default function UsersPage() {
                 {users.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="px-4 py-8 text-center text-ink-soft">
-                      No staff accounts yet.
+                     <EmptyState title="No staff accounts yet." hint="Staff accounts appear here once they are added." />
                     </td>
                   </tr>
                 ) : (

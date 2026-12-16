@@ -40,7 +40,7 @@ export default function ReportPage() {
     <div>
       <Link
         to="/reports"
-        className="mb-4 inline-block text-sm text-ink underline outline-none focus-visible:ring-2 focus-visible:ring-ink"
+        className="mb-4 inline-block text-sm text-ink underline outline-none focus-visible:ring-2 focus-visible:ring-brand"
       >
         Back to Reports
       </Link>

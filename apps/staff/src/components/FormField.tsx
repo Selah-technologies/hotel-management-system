@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 export const INPUT_CLASS =
-  "block w-full rounded-lg border border-line bg-white px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ink";
+  "block w-full rounded-lg border border-line bg-white px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-brand";
 
 // The attributes an input needs so its label and error message work for keyboards and screen readers.
 export function fieldProps(id: string, error?: string) {

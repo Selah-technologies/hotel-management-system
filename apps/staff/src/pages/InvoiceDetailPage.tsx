@@ -18,6 +18,7 @@ import { formatDateTime } from "../lib/formatDateTime";
 import { formatMoney } from "../lib/formatMoney";
 import { netPaid } from "../lib/invoiceMath";
 import { PAYMENT_METHOD_LABELS } from "../lib/paymentLabels";
+import EmptyState from "../components/EmptyState";
 
 // Which form is open: none, the charge form, the payment form or the refund form.
 type Editor = "charge" | "payment" | "refund" | null;
@@ -39,7 +40,7 @@ export default function InvoiceDetailPage() {
   const backLink = (
     <Link
       to="/invoices"
-      className="mb-4 inline-block text-sm text-ink underline outline-none focus-visible:ring-2 focus-visible:ring-ink"
+      className="mb-4 inline-block text-sm text-ink underline outline-none focus-visible:ring-2 focus-visible:ring-brand"
     >
       Back to Invoices
     </Link>
@@ -169,7 +170,7 @@ export default function InvoiceDetailPage() {
                   {invoice.items.length === 0 ? (
                     <tr>
                       <td colSpan={4} className="px-4 py-6 text-center text-ink-soft">
-                        No items yet.
+                       <EmptyState title="No items yet." hint="Room nights and service charges appear here." />
                       </td>
                     </tr>
                   ) : (
@@ -235,7 +236,7 @@ export default function InvoiceDetailPage() {
                 {invoice.payments.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="px-4 py-6 text-center text-ink-soft">
-                      No payments yet.
+                     <EmptyState title="No payments yet." hint="Payments and refunds appear here." />
                     </td>
                   </tr>
                 ) : (

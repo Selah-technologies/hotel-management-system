@@ -10,6 +10,7 @@ import PageHeader from "../components/PageHeader";
 import SampleDataNotice from "../components/SampleDataNotice";
 import { TABLE, TABLE_WRAP, TBODY, TD, TH, THEAD } from "../components/tableStyles";
 import { useLoad } from "../hooks/useLoad";
+import EmptyState from "../components/EmptyState";
 
 type FormValues = { fullName: string; phone: string; email: string };
 type FormErrors = Partial<Record<keyof FormValues, string>>;
@@ -229,7 +230,10 @@ export default function GuestsPage() {
                 {visible.length === 0 ? (
                   <tr>
                     <td colSpan={3} className="px-4 py-8 text-center text-ink-soft">
-                      <p>No guests match your search.</p>
+                      <EmptyState
+  title={needle !== "" ? "No guests match your search." : "No guests yet."}
+  hint={needle !== "" ? "Try a shorter search." : "Guests appear here once they are added."}
+/>
                       {needle !== "" && (
                         <Button
                           variant="secondary"

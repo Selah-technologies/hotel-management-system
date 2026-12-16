@@ -14,6 +14,7 @@ import { useLoad } from "../hooks/useLoad";
 import { describeGuests } from "../lib/describeGuests";
 import { formatMoney } from "../lib/formatMoney";
 import type { RoomType } from "../types/roomTypes";
+import EmptyState from "../components/EmptyState";
 
 // Which form is open: none, a new room type, or one row's edit or rate form.
 type Editor = { kind: "new" } | { kind: "edit"; id: string } | { kind: "rate"; id: string } | null;
@@ -391,7 +392,7 @@ export default function RoomTypesPage() {
               {list.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="px-4 py-8 text-center text-ink-soft">
-                    No room types yet.
+                   <EmptyState title="No room types yet." hint="Room types and their rates appear here." />
                   </td>
                 </tr>
               ) : (
