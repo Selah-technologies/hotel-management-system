@@ -3,12 +3,14 @@ import { listReservations } from "../../api/reservations";
 import { listRooms } from "../../api/rooms";
 import Button from "../../components/Button";
 import FormField, { fieldProps, INPUT_CLASS } from "../../components/FormField";
+import Panel from "../../components/Panel";
 import StatBox from "../../components/StatBox";
 import { TABLE, TABLE_WRAP, TBODY, TD, TH, THEAD } from "../../components/tableStyles";
 import { useLoad } from "../../hooks/useLoad";
 import { formatDate } from "../../lib/formatDate";
 import { checkRange, computeOccupancy, formatPercent } from "../../lib/occupancy";
 import { daysFromTodayIso } from "../../lib/today";
+import LoadingState from "../../components/LoadingState";
 
 export default function OccupancyReport() {
   const reservations = useLoad(listReservations);
@@ -30,9 +32,7 @@ export default function OccupancyReport() {
 
   if (loading) {
     return (
-      <p role="status" className="text-sm text-ink-soft">
-        Loading report…
-      </p>
+      <LoadingState label="Loading report…" />
     );
   }
 
@@ -84,6 +84,37 @@ export default function OccupancyReport() {
             <StatBox label="Room-nights available" value={String(result.availableTotal)} />
           </div>
 
+          <div className="mb-4">
+            <Panel title="Occupancy by night">
+              <div
+                role="img"
+                aria-label={`Bar chart: occupancy for each of ${result.nights.length} nights. The table below has the same numbers.`}
+                className="relative flex h-40 items-end gap-1 border-b border-line"
+              >
+                {/* Guide lines at 100% and 50%. */}
+                <span aria-hidden="true" className="absolute inset-x-0 top-0 border-t border-dashed border-line" />
+                <span aria-hidden="true" className="absolute inset-x-0 top-1/2 border-t border-dashed border-line" />
+                {result.nights.map((night) => (
+                  <div
+                    key={night.date}
+                    title={`${formatDate(night.date)}: ${night.sold} of ${night.available} rooms (${formatPercent(night.rate)})`}
+                    className="relative flex h-full min-w-0 flex-1 items-end"
+                  >
+                    <div
+                      className="w-full rounded-t bg-brand/80 transition-colors hover:bg-brass"
+                      style={{ height: `${Math.max(2, Math.round(night.rate * 100))}%` }}
+                    />
+                  </div>
+                ))}
+              </div>
+              <div className="mt-2 flex justify-between text-xs text-ink-soft">
+                <span>{formatDate(result.nights[0]?.date ?? from)}</span>
+                <span>100% = every room sold</span>
+                <span>{formatDate(result.nights[result.nights.length - 1]?.date ?? to)}</span>
+              </div>
+            </Panel>
+          </div>
+
           <div className={TABLE_WRAP}>
             <table className={TABLE}>
               <thead className={THEAD}>
@@ -101,15 +132,7 @@ export default function OccupancyReport() {
                       {night.sold} of {night.available}
                     </td>
                     <td className={TD}>
-                      <div className="flex items-center gap-3">
-                        <div className="h-2 w-40 shrink-0 rounded-full bg-slate-100">
-                          <div
-                            className="h-2 rounded-full bg-blue-500"
-                            style={{ width: `${Math.round(night.rate * 100)}%` }}
-                          />
-                        </div>
-                        <span className="tabular-nums text-ink">{formatPercent(night.rate)}</span>
-                      </div>
+                      <span className="tabular-nums text-ink">{formatPercent(night.rate)}</span>
                     </td>
                   </tr>
                 ))}

@@ -67,7 +67,7 @@ export default function RefundForm({ invoiceId, maxRefund, onDone, onCancel }: R
 
   return (
     <form onSubmit={handleSubmit} noValidate className="mb-6 max-w-2xl rounded-xl border border-red-300 bg-white p-5">
-      <h2 className="mb-1 text-base font-semibold text-ink">Refund</h2>
+      <h2 className="mb-1 font-display text-xl font-semibold text-ink">Refund</h2>
       <p className="mb-4 text-sm text-ink-soft">
         Paid so far: {formatMoney(maxRefund)}. A refund cannot be more than this. Who approves refunds is not decided
         yet (TO BE CONFIRMED WITH HOTEL).

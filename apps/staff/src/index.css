@@ -1,17 +1,63 @@
 @import "tailwindcss";
+@import "@fontsource-variable/fraunces";
+@import "@fontsource-variable/instrument-sans";
 
-/* Colours live here only. Brand colours are TO BE CONFIRMED WITH HOTEL. */
+/* Colours and fonts live here only. Brand colours are TO BE CONFIRMED WITH HOTEL (all are SAMPLES). */
 @theme {
-  /* The accent (a SAMPLE deep teal): primary buttons, active menu item, focus ring, logo. */
+  /* The accent: primary buttons, focus ring, logo. */
   --color-brand: #0f5c5c;
+  /* The deep teal of the sidebar and the login panel. */
+  --color-deep: #0b3d3e;
+  /* Brass: used in very few places (active menu marker, logo tile, the rule under page titles). */
+  --color-brass: #b8914f;
+  --color-brass-soft: #f4ecdc;
 
-  --color-ink: #14141c;
-  --color-ink-soft: #666672;
-  --color-line: #e6e6ea;
-  --color-sidebar: #f7f7f8;
-  --color-night: #14141c;
-  --color-night-line: #2a2a35;
-  --color-night-soft: #a8a8b3;
+  --color-ink: #16211f;
+  --color-ink-soft: #566663;
+  --color-line: #dce3e1;
+  /* A very light tint for hover rows, notices and table headers. */
+  --color-sidebar: #f3f6f5;
+  /* The page behind the white cards. */
+  --color-paper: #eef2f1;
   --color-danger: #b42318;
-  --font-sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+
+  --font-sans: "Instrument Sans Variable", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  /* Page titles and big numbers. */
+  --font-display: "Fraunces Variable", Georgia, "Times New Roman", serif;
+
+  --animate-rise: rise 0.25s ease-out both;
+  --animate-shimmer: shimmer 1.4s ease-in-out infinite;
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes shimmer {
+    0%,
+    100% {
+      opacity: 0.55;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+}
+
+body {
+  background-color: var(--color-paper);
+}
+
+/* People who ask their device for less motion get none. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

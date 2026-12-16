@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router";
 import { listReservations } from "../api/reservations";
 import { hasAnyPermission } from "../auth/permissions";
 import { useAuth } from "../auth/useAuth";
+import Avatar from "../components/Avatar";
 import Button, { ButtonLink } from "../components/Button";
 import { INPUT_CLASS } from "../components/FormField";
 import PageHeader from "../components/PageHeader";
@@ -17,6 +18,7 @@ import { latestCheckOut } from "../lib/stayDates";
 import { RESERVATION_STATUSES } from "../types/reservations";
 import type { ReservationRoom, ReservationStatus } from "../types/reservations";
 import EmptyState from "../components/EmptyState";
+import LoadingState from "../components/LoadingState";
 
 // A reservation can have several rooms with their own dates: show the earliest check-in
 // and the latest check-out. "YYYY-MM-DD" strings sort correctly as plain text.
@@ -60,9 +62,7 @@ export default function ReservationsPage() {
       <SampleDataNotice />
 
       {loading && (
-        <p role="status" className="text-sm text-ink-soft">
-          Loading reservations…
-        </p>
+        <LoadingState label="Loading reservations…" />
       )}
 
       {!loading && error && (
@@ -176,7 +176,12 @@ export default function ReservationsPage() {
                             {item.code}
                           </Link>
                         </td>
-                        <td className={`${TD} font-medium text-ink`}>{item.guest.fullName}</td>
+                        <td className={`${TD} font-medium text-ink`}>
+                          <span className="flex items-center gap-2.5">
+                            <Avatar name={item.guest.fullName} />
+                            {item.guest.fullName}
+                          </span>
+                        </td>
                         <td className={TD}>
                           <RoomChip>
                             {item.rooms.map((entry) => entry.room.roomNumber).join(", ")}

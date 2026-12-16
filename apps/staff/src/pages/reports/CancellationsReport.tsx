@@ -10,6 +10,7 @@ import { useLoad } from "../../hooks/useLoad";
 import { formatStayRange } from "../../lib/formatStay";
 import { formatPercent } from "../../lib/occupancy";
 import type { Reservation } from "../../types/reservations";
+import LoadingState from "../../components/LoadingState";
 
 // First check-in to last check-out over all rooms of the reservation.
 function stayOf(reservation: Reservation): string {
@@ -27,9 +28,7 @@ export default function CancellationsReport() {
 
   if (loading) {
     return (
-      <p role="status" className="text-sm text-ink-soft">
-        Loading report…
-      </p>
+      <LoadingState label="Loading report…" />
     );
   }
 

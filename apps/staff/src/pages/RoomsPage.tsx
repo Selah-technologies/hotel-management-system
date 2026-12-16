@@ -8,17 +8,29 @@ import { hasAnyPermission } from "../auth/permissions";
 import { useAuth } from "../auth/useAuth";
 import Button from "../components/Button";
 import FormField, { fieldProps, INPUT_CLASS } from "../components/FormField";
+import FilterTabs from "../components/FilterTabs";
 import PageHeader from "../components/PageHeader";
 import SampleDataNotice from "../components/SampleDataNotice";
 import StatusBadge, { statusLabel } from "../components/StatusBadge";
-import { TABLE, TABLE_WRAP, TBODY, TD, TH, THEAD } from "../components/tableStyles";
+import { CARD } from "../components/cardStyles";
 import { useLoad } from "../hooks/useLoad";
 import { useRooms } from "../hooks/useRooms";
 import { ROOM_STATUSES } from "../types/rooms";
 import type { Room, RoomStatus } from "../types/rooms";
 import type { RoomType } from "../types/roomTypes";
+import LoadingState from "../components/LoadingState";
+import Notice from "../components/Notice";
 
 type Filter = RoomStatus | "ALL";
+
+// The coloured edge of each room card. The status is also written on the card.
+const STATUS_BAR: Record<RoomStatus, string> = {
+  AVAILABLE: "bg-green-500",
+  OCCUPIED: "bg-blue-500",
+  DIRTY: "bg-orange-500",
+  CLEANING: "bg-yellow-400",
+  OUT_OF_SERVICE: "bg-red-500",
+};
 
 // Which form is open: none, a new room, or one room's edit form.
 type Editor = { kind: "new" } | { kind: "edit"; id: string } | null;
@@ -102,8 +114,8 @@ function RoomFields({ initial, types, onDone, onCancel }: FieldsProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="mb-6 max-w-2xl rounded-xl border border-line bg-white p-5">
-      <h2 className="mb-4 text-base font-semibold text-ink">
+    <form onSubmit={handleSubmit} noValidate className="mb-6 max-w-2xl rounded-xl border border-line border-t-4 border-t-brand bg-white p-5 shadow-[0_1px_2px_rgba(11,61,62,0.06)]">
+      <h2 className="mb-4 font-display text-xl font-semibold text-ink">
         {isNew ? "New room" : `Edit room ${initial.roomNumber}`}
       </h2>
       <div className="grid gap-4 md:grid-cols-2">
@@ -182,9 +194,7 @@ function RoomForm(props: Omit<FieldsProps, "types">) {
   const types = useLoad(listRoomTypes);
   if (types.loading) {
     return (
-      <p role="status" className="mb-4 text-sm text-ink-soft">
-        Loading room types…
-      </p>
+      <LoadingState label="Loading room types…" />
     );
   }
   if (types.error || !types.data) {
@@ -264,9 +274,7 @@ export default function RoomsPage() {
       <SampleDataNotice />
 
       {notice && (
-        <p role="status" className="mb-4 rounded-lg border border-line bg-sidebar px-4 py-3 text-sm text-ink">
-          {notice}
-        </p>
+        <Notice>{notice}</Notice>
       )}
 
       {canManage && editor?.kind === "new" && (
@@ -277,9 +285,7 @@ export default function RoomsPage() {
       )}
 
       {loading && (
-        <p role="status" className="text-sm text-ink-soft">
-          Loading rooms…
-        </p>
+        <LoadingState label="Loading rooms…" />
       )}
 
       {!loading && error && (
@@ -293,72 +299,43 @@ export default function RoomsPage() {
 
       {!loading && !error && (
         <>
-          <div className="mb-4 flex flex-wrap gap-2">
-            {filterButtons.map((button) => (
-              <Button
-                key={button.value}
-                size="sm"
-                variant={filter === button.value ? "primary" : "secondary"}
-                aria-pressed={filter === button.value}
-                onClick={() => chooseFilter(button.value)}
-              >
-                {button.label} ({button.count})
-              </Button>
-            ))}
+          <div className="mb-4">
+            <FilterTabs label="Filter rooms by status" options={filterButtons} value={filter} onChange={chooseFilter} />
           </div>
 
-          <div className={TABLE_WRAP}>
-            <table className={TABLE}>
-              <thead className={THEAD}>
-                <tr>
-                  <th scope="col" className={TH}>Room</th>
-                  <th scope="col" className={TH}>Floor</th>
-                  <th scope="col" className={TH}>Type</th>
-                  <th scope="col" className={TH}>Status</th>
+          {visible.length === 0 ? (
+            <p className="rounded-xl border border-line bg-white p-6 text-center text-sm text-ink-soft">
+              No rooms with this status.
+            </p>
+          ) : (
+            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {visible.map((room) => (
+                <li key={room.id} className={`${CARD} relative overflow-hidden p-4 pl-5`}>
+                  <span aria-hidden="true" className={`absolute inset-y-0 left-0 w-1.5 ${STATUS_BAR[room.status]}`} />
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="font-display text-3xl font-semibold tabular-nums text-ink">{room.roomNumber}</p>
+                    <StatusBadge status={room.status} />
+                  </div>
+                  <p className="mt-1 text-sm text-ink">{room.roomType.name}</p>
+                  <p className="text-xs text-ink-soft">{room.floor === null ? "No floor" : `Floor ${room.floor}`}</p>
+                  {room.notes ? <p className="mt-2 text-xs text-ink-soft">{room.notes}</p> : null}
                   {canManage && (
-                    <th scope="col" className={TH}>Actions</th>
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      className="mt-3"
+                      onClick={() => {
+                        setNotice(null);
+                        setEditor({ kind: "edit", id: room.id });
+                      }}
+                    >
+                      Edit
+                    </Button>
                   )}
-                </tr>
-              </thead>
-              <tbody className={TBODY}>
-                {visible.length === 0 ? (
-                  <tr>
-                    <td colSpan={canManage ? 5 : 4} className="px-4 py-6 text-center text-ink-soft">
-                      No rooms with this status.
-                    </td>
-                  </tr>
-                ) : (
-                  visible.map((room) => (
-                    <tr key={room.id} className="hover:bg-sidebar">
-                      <td className={TD}>
-                        <p className="font-semibold text-ink">{room.roomNumber}</p>
-                        {room.notes ? <p className="text-xs text-ink-soft">{room.notes}</p> : null}
-                      </td>
-                      <td className={`${TD} text-ink-soft`}>{room.floor ?? "—"}</td>
-                      <td className={`${TD} text-ink-soft`}>{room.roomType.name}</td>
-                      <td className={TD}>
-                        <StatusBadge status={room.status} />
-                      </td>
-                      {canManage && (
-                        <td className={TD}>
-                          <Button
-                            size="sm"
-                            variant="secondary"
-                            onClick={() => {
-                              setNotice(null);
-                              setEditor({ kind: "edit", id: room.id });
-                            }}
-                          >
-                            Edit
-                          </Button>
-                        </td>
-                      )}
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
+                </li>
+              ))}
+            </ul>
+          )}
         </>
       )}
     </div>

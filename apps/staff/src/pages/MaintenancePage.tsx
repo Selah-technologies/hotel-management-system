@@ -31,6 +31,8 @@ import type {
 } from "../types/maintenance";
 import type { Reservation } from "../types/reservations";
 import EmptyState from "../components/EmptyState";
+import LoadingState from "../components/LoadingState";
+import Notice from "../components/Notice";
 
 // What a manager can do next, by current status (the same order the backend allows).
 const NEXT_ACTIONS: Record<MaintenanceStatus, { label: string; to: MaintenanceStatus }[]> = {
@@ -44,6 +46,14 @@ const NEXT_ACTIONS: Record<MaintenanceStatus, { label: string; to: MaintenanceSt
   ],
   RESOLVED: [],
   CANCELLED: [],
+};
+
+// A coloured edge on open issues, so the serious ones stand out as you scan down the list.
+const SEVERITY_STRIPE: Record<Severity, string> = {
+  LOW: "shadow-[inset_4px_0_0_0_#94a3b8]",
+  MEDIUM: "shadow-[inset_4px_0_0_0_#facc15]",
+  HIGH: "shadow-[inset_4px_0_0_0_#ef4444]",
+  CRITICAL: "shadow-[inset_4px_0_0_0_#b91c1c]",
 };
 
 const isClosed = (item: MaintenanceRequest) =>
@@ -236,9 +246,7 @@ export default function MaintenancePage() {
       <SampleDataNotice />
 
       {notice && (
-        <p role="status" className="mb-4 rounded-lg border border-line bg-sidebar px-4 py-3 text-sm text-ink">
-          {notice}
-        </p>
+        <Notice>{notice}</Notice>
       )}
 
       {affected.length > 0 && (
@@ -272,9 +280,7 @@ export default function MaintenancePage() {
       {showForm && (
         <>
           {rooms.loading && (
-            <p role="status" className="mb-4 text-sm text-ink-soft">
-              Loading rooms…
-            </p>
+            <LoadingState label="Loading rooms…" />
           )}
           {!rooms.loading && rooms.error && (
             <div role="alert" className="mb-4 rounded-xl border border-line bg-white p-6">
@@ -288,9 +294,9 @@ export default function MaintenancePage() {
             <form
               onSubmit={handleSubmit}
               noValidate
-              className="mb-6 max-w-2xl rounded-xl border border-line bg-white p-5"
+              className="mb-6 max-w-2xl rounded-xl border border-line border-t-4 border-t-brand bg-white p-5 shadow-[0_1px_2px_rgba(11,61,62,0.06)]"
             >
-              <h2 className="mb-4 text-base font-semibold text-ink">Report an issue</h2>
+              <h2 className="mb-4 font-display text-xl font-semibold text-ink">Report an issue</h2>
               <div className="grid gap-4 md:grid-cols-2">
                 <div className="md:col-span-2">
                   <FormField id="maint-title" label="What is wrong?" error={errors.title}>
@@ -421,9 +427,7 @@ export default function MaintenancePage() {
           )}
 
           {requests.loading && (
-            <p role="status" className="text-sm text-ink-soft">
-              Loading maintenance issues…
-            </p>
+            <LoadingState label="Loading maintenance issues…" />
           )}
 
           {!requests.loading && requests.error && (
@@ -462,7 +466,7 @@ export default function MaintenancePage() {
                     ) : (
                       rows.map((item) => (
                         <tr key={item.id} className={isClosed(item) ? "bg-sidebar/50" : "hover:bg-sidebar"}>
-                          <td className={TD}>
+                          <td className={`${TD} ${isClosed(item) ? "" : SEVERITY_STRIPE[item.severity]}`}>
                             <p className="font-semibold text-ink">{item.title}</p>
                             {item.description ? (
                               <p className="mt-0.5 text-xs text-ink-soft">{item.description}</p>

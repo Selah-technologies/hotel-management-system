@@ -4,6 +4,7 @@ import { ApiError } from "../api/client";
 import { createGuest, listGuests } from "../api/guests";
 import { hasAnyPermission } from "../auth/permissions";
 import { useAuth } from "../auth/useAuth";
+import Avatar from "../components/Avatar";
 import Button from "../components/Button";
 import FormField, { fieldProps, INPUT_CLASS } from "../components/FormField";
 import PageHeader from "../components/PageHeader";
@@ -11,6 +12,8 @@ import SampleDataNotice from "../components/SampleDataNotice";
 import { TABLE, TABLE_WRAP, TBODY, TD, TH, THEAD } from "../components/tableStyles";
 import { useLoad } from "../hooks/useLoad";
 import EmptyState from "../components/EmptyState";
+import LoadingState from "../components/LoadingState";
+import Notice from "../components/Notice";
 
 type FormValues = { fullName: string; phone: string; email: string };
 type FormErrors = Partial<Record<keyof FormValues, string>>;
@@ -115,18 +118,16 @@ export default function GuestsPage() {
       <SampleDataNotice />
 
       {notice && (
-        <p role="status" className="mb-4 rounded-lg border border-line bg-sidebar px-4 py-3 text-sm text-ink">
-          {notice}
-        </p>
+        <Notice>{notice}</Notice>
       )}
 
       {canManage && showForm && (
         <form
           onSubmit={handleSubmit}
           noValidate
-          className="mb-6 max-w-2xl rounded-xl border border-line bg-white p-5"
+          className="mb-6 max-w-2xl rounded-xl border border-line border-t-4 border-t-brand bg-white p-5 shadow-[0_1px_2px_rgba(11,61,62,0.06)]"
         >
-          <h2 className="mb-4 text-base font-semibold text-ink">New guest</h2>
+          <h2 className="mb-4 font-display text-xl font-semibold text-ink">New guest</h2>
           <div className="grid gap-4 md:grid-cols-2">
             <div className="md:col-span-2">
               <FormField id="guest-fullName" label="Full name" error={errors.fullName}>
@@ -181,9 +182,7 @@ export default function GuestsPage() {
       )}
 
       {loading && (
-        <p role="status" className="text-sm text-ink-soft">
-          Loading guests…
-        </p>
+        <LoadingState label="Loading guests…" />
       )}
 
       {!loading && error && (
@@ -249,7 +248,12 @@ export default function GuestsPage() {
                 ) : (
                   visible.map((item) => (
                     <tr key={item.id} className="hover:bg-sidebar">
-                      <td className={`${TD} font-semibold text-ink`}>{item.fullName}</td>
+                      <td className={`${TD} font-semibold text-ink`}>
+                        <span className="flex items-center gap-2.5">
+                          <Avatar name={item.fullName} />
+                          {item.fullName}
+                        </span>
+                      </td>
                       <td className={`${TD} text-ink-soft`}>{item.phone ?? "—"}</td>
                       <td className={`${TD} text-ink-soft`}>{item.email ?? "—"}</td>
                     </tr>

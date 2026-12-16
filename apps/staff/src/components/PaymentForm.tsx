@@ -65,8 +65,8 @@ export default function PaymentForm({ invoiceId, status, balance, onDone, onCanc
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="mb-6 max-w-2xl rounded-xl border border-line bg-white p-5">
-      <h2 className="mb-1 text-base font-semibold text-ink">Record a payment</h2>
+    <form onSubmit={handleSubmit} noValidate className="mb-6 max-w-2xl rounded-xl border border-line border-t-4 border-t-brand bg-white p-5 shadow-[0_1px_2px_rgba(11,61,62,0.06)]">
+      <h2 className="mb-1 font-display text-xl font-semibold text-ink">Record a payment</h2>
       <p className="mb-4 text-sm text-ink-soft">
         Balance due: {formatMoney(balance)}. A recorded payment cannot be edited. A mistake is corrected with a refund.
       </p>
