@@ -115,7 +115,7 @@ function ReservationRows({
             <div className="min-w-0 flex-1 basis-36">
               <Link
                 to={`/reservations/${item.id}`}
-                className="block truncate text-sm font-semibold text-ink outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ink"
+                className="block truncate text-sm font-semibold text-ink outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand"
               >
                 {item.guest.fullName}
               </Link>
@@ -158,8 +158,8 @@ function TabButton({ label, count, active, onClick }: TabButtonProps) {
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className={`inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 ${
-        active ? "border-ink bg-ink text-white" : "border-line bg-white text-ink hover:bg-black/5"
+      className={`inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 ${
+        active ? "border-brand bg-brand text-white" : "border-line bg-white text-ink hover:bg-black/5"
       }`}
     >
       {label}
@@ -483,7 +483,7 @@ export default function DashboardPage() {
                         <li key={status}>
                           <Link
                             to={`/rooms?status=${status}`}
-                            className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-sm outline-none hover:bg-sidebar focus-visible:ring-2 focus-visible:ring-ink"
+                            className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-sm outline-none hover:bg-sidebar focus-visible:ring-2 focus-visible:ring-brand"
                           >
                             <span aria-hidden="true" className={`size-2.5 rounded-sm ${ROOM_BAR_COLORS[status]}`} />
                             <span className="text-ink-soft">{statusLabel(status)}</span>

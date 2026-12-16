@@ -30,6 +30,7 @@ import type {
   Severity,
 } from "../types/maintenance";
 import type { Reservation } from "../types/reservations";
+import EmptyState from "../components/EmptyState";
 
 // What a manager can do next, by current status (the same order the backend allows).
 const NEXT_ACTIONS: Record<MaintenanceStatus, { label: string; to: MaintenanceStatus }[]> = {
@@ -254,7 +255,7 @@ export default function MaintenancePage() {
                 <li key={item.id}>
                   <Link
                     to={`/reservations/${item.id}`}
-                    className="font-semibold underline outline-none focus-visible:ring-2 focus-visible:ring-ink"
+                    className="font-semibold underline outline-none focus-visible:ring-2 focus-visible:ring-brand"
                   >
                     {item.code}
                   </Link>{" "}
@@ -455,7 +456,7 @@ export default function MaintenancePage() {
                     {rows.length === 0 ? (
                       <tr>
                         <td colSpan={6} className="px-4 py-8 text-center text-ink-soft">
-                          No maintenance issues yet.
+                         <EmptyState title="No maintenance issues yet." hint="Reported problems appear here, with open work first." />
                         </td>
                       </tr>
                     ) : (

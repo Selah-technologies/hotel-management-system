@@ -2,6 +2,9 @@
 
 /* Colours live here only. Brand colours are TO BE CONFIRMED WITH HOTEL. */
 @theme {
+  /* The accent (a SAMPLE deep teal): primary buttons, active menu item, focus ring, logo. */
+  --color-brand: #0f5c5c;
+
   --color-ink: #14141c;
   --color-ink-soft: #666672;
   --color-line: #e6e6ea;
@@ -9,6 +12,6 @@
   --color-night: #14141c;
   --color-night-line: #2a2a35;
   --color-night-soft: #a8a8b3;
-    --color-danger: #b42318;
+  --color-danger: #b42318;
   --font-sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
 }

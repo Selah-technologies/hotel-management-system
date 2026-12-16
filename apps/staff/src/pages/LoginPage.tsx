@@ -3,9 +3,22 @@ import type { FormEvent } from "react";
 import { useNavigate } from "react-router";
 import { api, ApiError } from "../api/client";
 import { ROLE_LABELS, STAFF_ROLES } from "../auth/standInUser";
+import type { StaffRole } from "../auth/types";
 import { useAuth } from "../auth/useAuth";
 import { LogoMark } from "../components/Logo";
 import { HOTEL_NAME, USE_SAMPLE_DATA } from "../config";
+
+// One line for each role, taken from the handbook's PROPOSED permission matrix.
+// TO BE CONFIRMED WITH HOTEL, like the matrix itself.
+const ROLE_SUMMARY: Record<StaffRole, string> = {
+  ADMIN: "Users, settings and the audit log",
+  MANAGER: "Reports, rates and refunds",
+  RECEPTIONIST: "Reservations, check-in and payments",
+  HOUSEKEEPING: "Cleaning tasks and problem reports",
+};
+
+const INPUT_CLASS =
+  "mb-4 mt-1 block w-full rounded-lg border border-line px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-brand";
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -36,15 +49,46 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="grid min-h-screen place-items-center bg-sidebar px-4">
-      <div className="w-full max-w-sm rounded-xl border border-line bg-white p-8">
-               <div className="mb-6 flex flex-col items-center text-center">
-          <LogoMark className="mb-3 size-14 text-ink" />
+    <main className="grid min-h-screen place-items-center bg-sidebar px-4 py-8">
+      <div className="w-full max-w-md rounded-xl border border-line border-t-4 border-t-brand bg-white p-6 md:p-8">
+        <div className="mb-6 flex flex-col items-center text-center">
+          <LogoMark className="mb-3 size-16 text-brand" />
           <p className="text-sm font-semibold text-ink">{HOTEL_NAME}</p>
-          <h1 className="mt-1 text-xl font-bold text-ink">Staff sign in</h1>
+          <h1 className="mt-1 text-2xl font-semibold text-ink">Staff sign in</h1>
         </div>
 
-        <form onSubmit={handleSubmit}>
+        {USE_SAMPLE_DATA ? (
+          <section aria-labelledby="demo-heading" className="mb-6">
+            <h2 id="demo-heading" className="text-sm font-semibold text-ink">
+              Demo mode: choose a role
+            </h2>
+            <p className="mb-3 mt-1 text-sm text-ink-soft">
+              No password needed. Sample data only. Each role sees different screens.
+            </p>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {STAFF_ROLES.map((role) => (
+                <button
+                  key={role}
+                  type="button"
+                  onClick={() => {
+                    signInAs(role);
+                    navigate("/dashboard", { replace: true });
+                  }}
+                  className="rounded-lg border border-line p-3 text-left outline-none transition-colors hover:border-brand hover:bg-brand/5 focus-visible:ring-2 focus-visible:ring-brand"
+                >
+                  <span className="block text-sm font-semibold text-ink">{ROLE_LABELS[role]}</span>
+                  <span className="mt-0.5 block text-xs text-ink-soft">{ROLE_SUMMARY[role]}</span>
+                </button>
+              ))}
+            </div>
+          </section>
+        ) : null}
+
+        <form onSubmit={handleSubmit} className={USE_SAMPLE_DATA ? "border-t border-line pt-6" : ""}>
+          {USE_SAMPLE_DATA ? (
+            <h2 className="mb-3 text-sm font-semibold text-ink">Or sign in with your email</h2>
+          ) : null}
+
           <label htmlFor="email" className="block text-sm font-semibold text-ink">
             Email
           </label>
@@ -55,7 +99,7 @@ export default function LoginPage() {
             required
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            className="mb-4 mt-1 block w-full rounded-lg border border-line px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ink"
+            className={INPUT_CLASS}
           />
 
           <label htmlFor="password" className="block text-sm font-semibold text-ink">
@@ -68,7 +112,7 @@ export default function LoginPage() {
             required
             value={password}
             onChange={(event) => setPassword(event.target.value)}
-            className="mb-4 mt-1 block w-full rounded-lg border border-line px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ink"
+            className={INPUT_CLASS}
           />
 
           {error ? (
@@ -80,35 +124,11 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 disabled:opacity-60"
+            className="w-full rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white outline-none hover:bg-brand/90 focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:opacity-60"
           >
             {submitting ? "Signing in…" : "Sign in"}
           </button>
         </form>
-
-        {USE_SAMPLE_DATA ? (
-          <div className="mt-6 border-t border-line pt-5">
-            <p className="text-sm font-semibold text-ink">Demo mode: no password needed</p>
-            <p className="mb-3 mt-1 text-sm text-ink-soft">
-              Sample data only. Pick a role to see what that person sees.
-            </p>
-            <div className="grid grid-cols-2 gap-2">
-              {STAFF_ROLES.map((role) => (
-                <button
-                  key={role}
-                  type="button"
-                  onClick={() => {
-                    signInAs(role);
-                    navigate("/dashboard", { replace: true });
-                  }}
-                  className="rounded-lg border border-line px-3 py-2 text-sm font-semibold text-ink outline-none hover:bg-black/5 focus-visible:ring-2 focus-visible:ring-ink"
-                >
-                  {ROLE_LABELS[role]}
-                </button>
-              ))}
-            </div>
-          </div>
-        ) : null}
       </div>
     </main>
   );

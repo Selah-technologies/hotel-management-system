@@ -10,6 +10,7 @@ import { TABLE, TABLE_WRAP, TBODY, TD, TH, THEAD } from "../components/tableStyl
 import { useLoad } from "../hooks/useLoad";
 import { formatMoney, isMoneyText } from "../lib/formatMoney";
 import type { HotelService } from "../types/services";
+import EmptyState from "../components/EmptyState";
 
 // Which form is open: none, a new service, or one service's edit form.
 type Editor = { kind: "new" } | { kind: "edit"; id: string } | null;
@@ -272,7 +273,7 @@ export default function ServicesPage() {
                 {list.length === 0 ? (
                   <tr>
                     <td colSpan={4} className="px-4 py-8 text-center text-ink-soft">
-                      No services yet.
+                    <EmptyState title="No services yet." hint="Services that can be added to an invoice appear here." />
                     </td>
                   </tr>
                 ) : (
