@@ -1,28 +1,39 @@
-import { formatDate } from '../lib/formatDate'
-import { formatMoney } from '../lib/formatMoney'
-import type { Reservation } from '../types'
-import StatusBadge from './ui/Badge'
+import { formatDate } from "../lib/formatDate";
+import { formatMoney } from "../lib/formatMoney";
+import { stayOf } from "../lib/reservationInfo";
+import type { Reservation } from "../types/reservations";
+import { StatusBadge } from "./StatusBadge";
 
-export default function ReservationSummary({ r }: { r: Reservation }) {
-  const rows: [string, React.ReactNode][] = [
-    ['Reservation code', <strong key="c">{r.code}</strong>],
-    ['Status', <StatusBadge key="s" status={r.status} />],
-    ['Room', `${r.roomTypeName}${r.roomNumber ? ` (room ${r.roomNumber})` : ''}`],
-    ['Check-in', formatDate(r.checkIn)],
-    ['Check-out', formatDate(r.checkOut)],
-    ['Adults', String(r.adults)],
-    ['Total', formatMoney(r.total)],
-  ]
-  if (r.paymentStatus) rows.push(['Payment', r.paymentStatus.toLowerCase()])
-  if (r.notes) rows.push(['Special requests', r.notes])
+// The details of one booking. Used on the confirmation page and the reservation page.
+export function ReservationSummary({ r }: { r: Reservation }) {
+  const s = stayOf(r);
+  const rows: [string, string][] = [
+    ["Room", `${s.roomName}${s.roomNumber ? ` · ${s.roomNumber}` : ""}`],
+    ["Check-in", formatDate(s.checkInDate)],
+    ["Check-out", formatDate(s.checkOutDate)],
+    ["Guests", `${r.adults} adult${r.adults === 1 ? "" : "s"}${r.children ? `, ${r.children} child${r.children === 1 ? "" : "ren"}` : ""}`],
+  ];
+  if (r.totalAmount != null) rows.push(["Total", formatMoney(r.totalAmount)]);
+  if (r.paymentStatus) rows.push(["Payment", r.paymentStatus]);
+  if (r.specialRequests) rows.push(["Special requests", r.specialRequests]);
+
   return (
-    <dl className="divide-y divide-stone-200 rounded-xl border border-stone-200 bg-white">
-      {rows.map(([k, v]) => (
-        <div key={k} className="grid gap-1 px-4 py-3 sm:grid-cols-3">
-          <dt className="text-sm text-stone-600">{k}</dt>
-          <dd className="sm:col-span-2 text-stone-900">{v}</dd>
+    <div className="rounded-xl border border-line bg-white p-5">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <p className="text-xs uppercase tracking-wide text-ink-soft">Reservation code</p>
+          <p className="font-mono text-xl font-semibold text-ink">{r.code}</p>
         </div>
-      ))}
-    </dl>
-  )
+        <StatusBadge status={r.status} />
+      </div>
+      <dl className="divide-y divide-line text-sm">
+        {rows.map(([k, v]) => (
+          <div key={k} className="flex justify-between gap-4 py-2.5">
+            <dt className="text-ink-soft">{k}</dt>
+            <dd className="text-right text-ink">{v}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
 }

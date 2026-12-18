@@ -1,17 +1,21 @@
-import { api, USE_MOCK } from './client'
-import { mock } from './mock'
-import type { AvailableRoom, RoomType, StaySearch } from '../types'
+import { USE_SAMPLE_DATA } from "../config";
+import { sample } from "../data/sample";
+import type { AvailabilityQuery, AvailableRoomType } from "../types/availability";
+import type { RoomType } from "../types/roomTypes";
+import { api } from "./client";
+
+// Public endpoints (no login needed). Paths: handbook Chapter 19.
 
 export function listRoomTypes(): Promise<RoomType[]> {
-  return USE_MOCK ? mock.listRoomTypes() : api('/public/room-types')
+  return USE_SAMPLE_DATA ? sample.listRoomTypes() : api<RoomType[]>("/public/room-types");
 }
 
 export function getRoomType(id: string): Promise<RoomType> {
-  return USE_MOCK ? mock.getRoomType(id) : api(`/public/room-types/${encodeURIComponent(id)}`)
+  return USE_SAMPLE_DATA ? sample.getRoomType(id) : api<RoomType>(`/public/room-types/${encodeURIComponent(id)}`);
 }
 
-export function searchAvailability(s: StaySearch): Promise<AvailableRoom[]> {
-  if (USE_MOCK) return mock.searchAvailability(s)
-  const q = new URLSearchParams({ checkIn: s.checkIn, checkOut: s.checkOut, adults: String(s.adults) })
-  return api(`/public/availability?${q.toString()}`)
+export function searchAvailability(q: AvailabilityQuery): Promise<AvailableRoomType[]> {
+  if (USE_SAMPLE_DATA) return sample.searchAvailability(q);
+  const query = new URLSearchParams({ checkIn: q.checkIn, checkOut: q.checkOut, adults: String(q.adults) });
+  return api<AvailableRoomType[]>(`/public/availability?${query.toString()}`);
 }

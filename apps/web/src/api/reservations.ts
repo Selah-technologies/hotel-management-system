@@ -1,23 +1,26 @@
-import { api, USE_MOCK } from './client'
-import { mock } from './mock'
-import type { CreateReservationInput, Reservation } from '../types'
+import { USE_SAMPLE_DATA } from "../config";
+import { sample } from "../data/sample";
+import type { CreateReservationInput, Reservation } from "../types/reservations";
+import { api } from "./client";
 
-// The page never sends a customer id: the backend uses the logged-in session (handbook Ch. 29).
+// The page never sends a customer id: the backend uses the logged-in session (handbook, Chapter 29).
 
 export function createReservation(input: CreateReservationInput): Promise<Reservation> {
-  if (USE_MOCK) return mock.createReservation(input)
-  return api('/me/reservations', { method: 'POST', body: JSON.stringify(input) })
+  if (USE_SAMPLE_DATA) return sample.createReservation(input);
+  return api<Reservation>("/me/reservations", { method: "POST", body: JSON.stringify(input) });
 }
 
 export function listMyReservations(): Promise<Reservation[]> {
-  return USE_MOCK ? mock.listMyReservations() : api('/me/reservations')
+  return USE_SAMPLE_DATA ? sample.listMyReservations() : api<Reservation[]>("/me/reservations");
 }
 
 export function getMyReservation(id: string): Promise<Reservation> {
-  return USE_MOCK ? mock.getMyReservation(id) : api(`/me/reservations/${encodeURIComponent(id)}`)
+  return USE_SAMPLE_DATA
+    ? sample.getMyReservation(id)
+    : api<Reservation>(`/me/reservations/${encodeURIComponent(id)}`);
 }
 
 export function cancelReservation(id: string): Promise<Reservation> {
-  if (USE_MOCK) return mock.cancelReservation(id)
-  return api(`/me/reservations/${encodeURIComponent(id)}/cancel`, { method: 'POST' })
+  if (USE_SAMPLE_DATA) return sample.cancelReservation(id);
+  return api<Reservation>(`/me/reservations/${encodeURIComponent(id)}/cancel`, { method: "POST" });
 }

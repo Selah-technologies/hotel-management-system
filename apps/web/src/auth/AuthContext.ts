@@ -1,13 +1,13 @@
-import { createContext } from 'react'
-import type { AuthUser } from '../types'
+import { createContext } from "react";
+import type { CustomerUser, LoginInput, RegisterInput } from "../types/auth";
 
-export interface AuthState {
-  user: AuthUser | null
-  loading: boolean
-  login: (email: string, password: string) => Promise<void>
-  register: (input: { fullName: string; email: string; phone?: string; password: string }) => Promise<void>
-  logout: () => Promise<void>
-  refresh: () => Promise<void>
-}
+export type AuthState = {
+  user: CustomerUser | null;
+  loading: boolean; // true while we ask the API "who is logged in?"
+  login: (input: LoginInput) => Promise<void>;
+  register: (input: RegisterInput) => Promise<void>;
+  logout: () => Promise<void>;
+  refresh: () => Promise<void>;
+};
 
-export const AuthContext = createContext<AuthState | null>(null)
+export const AuthContext = createContext<AuthState | null>(null);

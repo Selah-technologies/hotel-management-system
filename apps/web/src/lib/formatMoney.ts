@@ -1,11 +1,16 @@
-import type { Money } from '../types'
+import { CURRENCY_CODE } from "../config";
 
-/** Formats an amount exactly as the API returned it. No arithmetic happens here. */
-export function formatMoney(money: Money): string {
-  const n = Number(money.amount)
+// Shows an amount exactly as the API sent it. No arithmetic happens in the web app:
+// the backend calculates every price (handbook, Chapter 22).
+export function formatMoney(amount: number | string): string {
+  const n = Number(amount);
+  if (Number.isNaN(n)) return String(amount);
+  if (!CURRENCY_CODE) {
+    return n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
   try {
-    return new Intl.NumberFormat(undefined, { style: 'currency', currency: money.currency }).format(n)
+    return new Intl.NumberFormat(undefined, { style: "currency", currency: CURRENCY_CODE }).format(n);
   } catch {
-    return `${money.amount} ${money.currency}`
+    return `${n.toFixed(2)} ${CURRENCY_CODE}`;
   }
 }
