@@ -7,9 +7,12 @@
 // The sample bookings are kept in this browser tab (sessionStorage) so a refresh does not lose them.
 
 import { ApiError } from "../api/client";
+import { isLikelyPhone } from "../lib/payments";
+import { ROOM_PHOTOS } from "../config";
 import { addDays, nightsBetween, todayISO } from "../lib/dates";
 import type { AvailabilityQuery, AvailableRoomType } from "../types/availability";
 import type { ChangePasswordInput, CustomerUser, RegisterInput, UpdateProfileInput } from "../types/auth";
+import type { Payment, StartPaymentInput } from "../types/payments";
 import type { CreateReservationInput, Reservation } from "../types/reservations";
 import type { RoomType } from "../types/roomTypes";
 
@@ -36,34 +39,34 @@ const roomTypes: RoomType[] = [
     id: "rt-standard",
     name: "Standard",
     description: "A quiet, comfortable room for one or two guests. (Sample text.)",
-    baseRate: 60,
+    baseRate: 2500,
     maxAdults: 2,
     maxChildren: 1,
     bedConfiguration: "Twin beds",
     amenities: ["Wi-Fi", "Private bathroom", "Desk"],
-    imageUrls: [],
+    imageUrls: ROOM_PHOTOS["rt-standard"] ? [ROOM_PHOTOS["rt-standard"]] : [],
   },
   {
     id: "rt-deluxe",
     name: "Deluxe",
     description: "More space and a seating area. (Sample text.)",
-    baseRate: 95,
+    baseRate: 4200,
     maxAdults: 3,
     maxChildren: 1,
     bedConfiguration: "King bed",
     amenities: ["Wi-Fi", "Private bathroom", "Seating area", "Breakfast option"],
-    imageUrls: [],
+    imageUrls: ROOM_PHOTOS["rt-deluxe"] ? [ROOM_PHOTOS["rt-deluxe"]] : [],
   },
   {
     id: "rt-suite",
     name: "Suite",
     description: "Two connected areas for families or small groups. (Sample text.)",
-    baseRate: 140,
+    baseRate: 7000,
     maxAdults: 4,
     maxChildren: 2,
     bedConfiguration: "King bed + sofa bed",
     amenities: ["Wi-Fi", "Private bathroom", "Two sleeping areas", "TV"],
-    imageUrls: [],
+    imageUrls: ROOM_PHOTOS["rt-suite"] ? [ROOM_PHOTOS["rt-suite"]] : [],
   },
 ];
 
@@ -78,7 +81,12 @@ const rooms = [
   { id: "room-302", number: "302", typeId: "rt-suite" },
 ];
 
-type StoredReservation = Reservation & { userId: string; roomId: string };
+type StoredReservation = Reservation & {
+  userId: string;
+  roomId: string;
+  payStartedAt?: number; // sample only: when the pretend payment started
+  payOutcome?: "PAID" | "FAILED"; // sample only: how the pretend payment will end
+};
 type StoredUser = CustomerUser & { password: string };
 
 const reservations: StoredReservation[] = load<StoredReservation[]>("sample-reservations", [
@@ -90,7 +98,7 @@ const reservations: StoredReservation[] = load<StoredReservation[]>("sample-rese
     status: "CHECKED_OUT",
     adults: 2,
     children: 0,
-    totalAmount: 120,
+    totalAmount: 5000,
     paymentStatus: "PAID",
     createdAt: addDays(todayISO(), -30),
     rooms: [
@@ -137,7 +145,19 @@ function isFree(roomId: string, checkIn: string, checkOut: string) {
   );
 }
 
-const withoutPrivate = ({ userId: _u, roomId: _r, ...rest }: StoredReservation): Reservation => rest;
+// Sample only: a pretend payment settles 3 seconds after it started, like a real wallet approval would.
+function settle(r: StoredReservation) {
+  if (r.paymentStatus === "PENDING" && r.payStartedAt && Date.now() - r.payStartedAt > 3000) {
+    r.paymentStatus = r.payOutcome ?? "PAID";
+    save("sample-reservations", reservations);
+  }
+}
+
+const withoutPrivate = (r: StoredReservation): Reservation => {
+  settle(r);
+  const { userId: _u, roomId: _r, payStartedAt: _s, payOutcome: _o, ...rest } = r;
+  return rest;
+};
 
 export const sample = {
   // ----- rooms (public) -----
@@ -291,5 +311,29 @@ export const sample = {
     found.status = "CANCELLED";
     save("sample-reservations", reservations);
     return withoutPrivate(found);
+  },
+
+  // ----- payment -----
+  // Demo trick: a phone number ending in 0000 makes the pretend payment fail.
+  async startPayment(reservationId: string, input: StartPaymentInput): Promise<Payment> {
+    await pause(500);
+    const user = requireUser();
+    const found = reservations.find((r) => r.id === reservationId && r.userId === user.id);
+    if (!found) throw new ApiError(404, "NOT_FOUND", "Reservation not found");
+    if (found.status !== "CONFIRMED") throw new ApiError(422, "INVALID_STATE", "This reservation cannot be paid.");
+    settle(found);
+    if (found.paymentStatus === "PAID" || found.paymentStatus === "PENDING") {
+      throw new ApiError(409, "ALREADY_PAID", "This reservation already has a payment.");
+    }
+    if (!isLikelyPhone(input.phone)) {
+      throw new ApiError(400, "VALIDATION_ERROR", "Please check the highlighted fields.", {
+        phone: "Enter the phone number registered with your wallet.",
+      });
+    }
+    found.paymentStatus = "PENDING";
+    found.payStartedAt = Date.now();
+    found.payOutcome = input.phone.replace(/\D/g, "").endsWith("0000") ? "FAILED" : "PAID";
+    save("sample-reservations", reservations);
+    return { id: `pay-${found.id}`, method: input.method, status: "PENDING", checkoutUrl: null };
   },
 };
