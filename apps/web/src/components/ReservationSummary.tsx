@@ -1,3 +1,4 @@
+import { paymentLabel } from "../lib/payments";
 import { formatDate } from "../lib/formatDate";
 import { formatMoney } from "../lib/formatMoney";
 import { stayOf } from "../lib/reservationInfo";
@@ -14,7 +15,7 @@ export function ReservationSummary({ r }: { r: Reservation }) {
     ["Guests", `${r.adults} adult${r.adults === 1 ? "" : "s"}${r.children ? `, ${r.children} child${r.children === 1 ? "" : "ren"}` : ""}`],
   ];
   if (r.totalAmount != null) rows.push(["Total", formatMoney(r.totalAmount)]);
-  if (r.paymentStatus) rows.push(["Payment", r.paymentStatus]);
+  rows.push(["Payment", paymentLabel(r.paymentStatus)]);
   if (r.specialRequests) rows.push(["Special requests", r.specialRequests]);
 
   return (

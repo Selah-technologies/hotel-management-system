@@ -22,7 +22,7 @@ export function SearchPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
-      <StepsBar current={2} />
+      <StepsBar current="room" />
       <h1 className="mb-5 mt-6 text-3xl text-ink">Available rooms</h1>
       {Object.keys(problems).length > 0 ? (
         <div className="space-y-4">

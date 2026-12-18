@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, NavLink, Outlet, useNavigate } from "react-router";
 import { useAuth } from "../auth/useAuth";
-import { CONTACT, HOTEL_NAME } from "../config";
+import { CONTACT, HOTEL_NAME, ONLINE_PAYMENT_ENABLED } from "../config";
 import { Button, ButtonLink } from "./Button";
 import { Icon } from "./Icon";
 import { Logo } from "./Logo";
@@ -109,16 +109,33 @@ export function SiteLayout() {
       </main>
 
       <footer className="bg-night text-night-soft">
-        <div className="mx-auto grid max-w-6xl gap-6 px-4 py-10 text-sm sm:grid-cols-3">
+        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 text-sm sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <Logo light />
-            <p className="mt-3">
-              <Link to="/about" className="underline-offset-2 hover:underline">
-                About us
-              </Link>
-            </p>
+            {ONLINE_PAYMENT_ENABLED ? <p className="mt-4 text-xs">Pay online with Telebirr or CBE Birr.</p> : null}
           </div>
+          <nav aria-label="Explore" className="space-y-2">
+            <p className="text-xs uppercase tracking-widest text-white">Explore</p>
+            {NAV.map((n) => (
+              <Link key={n.to} to={n.to} className="block hover:text-white">
+                {n.label}
+              </Link>
+            ))}
+            <Link to="/about" className="block hover:text-white">
+              About us
+            </Link>
+          </nav>
+          <nav aria-label="Your account" className="space-y-2">
+            <p className="text-xs uppercase tracking-widest text-white">Your account</p>
+            <Link to="/account/reservations" className="block hover:text-white">
+              My reservations
+            </Link>
+            <Link to="/account/profile" className="block hover:text-white">
+              Profile
+            </Link>
+          </nav>
           <ul className="space-y-2">
+            <li className="text-xs uppercase tracking-widest text-white">Contact</li>
             <li className="flex items-center gap-2">
               <Icon name="pin" size={16} /> {CONTACT.address ?? "Address (to be confirmed with hotel)"}
             </li>
@@ -128,16 +145,16 @@ export function SiteLayout() {
             <li className="flex items-center gap-2">
               <Icon name="mail" size={16} /> {CONTACT.email ?? "Email (to be confirmed)"}
             </li>
+            <li>
+              {CONTACT.mapUrl ? (
+                <a href={CONTACT.mapUrl} className="underline" target="_blank" rel="noreferrer">
+                  View on map
+                </a>
+              ) : (
+                <span>Map (to be confirmed)</span>
+              )}
+            </li>
           </ul>
-          <div>
-            {CONTACT.mapUrl ? (
-              <a href={CONTACT.mapUrl} className="underline" target="_blank" rel="noreferrer">
-                View on map
-              </a>
-            ) : (
-              <span>Map (to be confirmed)</span>
-            )}
-          </div>
         </div>
         <p className="border-t border-night-line py-4 text-center text-xs">© {new Date().getFullYear()} {HOTEL_NAME}</p>
       </footer>
