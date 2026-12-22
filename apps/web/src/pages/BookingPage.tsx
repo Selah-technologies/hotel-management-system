@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate, useSearchParams } from "react-router";
 import { searchAvailability } from "../api/rooms";
 import { createReservation } from "../api/reservations";
 import { useAuth } from "../auth/useAuth";
+import { ONLINE_PAYMENT_ENABLED } from "../config";
 import { Alert } from "../components/Alert";
 import { Button, ButtonLink } from "../components/Button";
 import { FormField, TextAreaField } from "../components/FormField";
@@ -94,7 +95,7 @@ function BookingForm({ type, stay }: { type: string; stay: StayInput }) {
         children: c,
         ...(requests.trim() ? { specialRequests: requests.trim() } : {}),
       });
-      navigate(`/booking/confirmation/${created.id}`, { replace: true });
+      navigate(ONLINE_PAYMENT_ENABLED ? `/booking/${created.id}/pay` : `/booking/confirmation/${created.id}`, { replace: true });
     } catch (err) {
       setTaken(isRoomTaken(err));
       setErrors(fieldErrors(err));
@@ -106,7 +107,7 @@ function BookingForm({ type, stay }: { type: string; stay: StayInput }) {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10">
-      <StepsBar current={3} />
+      <StepsBar current="details" />
       <h1 className="mb-6 mt-6 text-3xl text-ink">Review and confirm</h1>
       <div className="grid gap-6 lg:grid-cols-5">
         <form onSubmit={onSubmit} noValidate className="space-y-4 rounded-xl border border-line bg-white p-6 lg:col-span-3">

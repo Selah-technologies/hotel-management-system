@@ -4,6 +4,7 @@ import { RequireAuth } from "./auth/RequireAuth";
 import { SiteLayout } from "./components/SiteLayout";
 import { BookingPage } from "./pages/BookingPage";
 import { ConfirmationPage } from "./pages/ConfirmationPage";
+import { PayPage } from "./pages/PayPage";
 import { AboutPage, ContactPage, FacilitiesPage, GalleryPage, NotFoundPage } from "./pages/InfoPages";
 import { HomePage } from "./pages/HomePage";
 import { LoginPage } from "./pages/LoginPage";
@@ -32,6 +33,7 @@ export default function App() {
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
             <Route path="/book" element={<BookingPage />} />
+            <Route path="/booking/:id/pay" element={<RequireAuth><PayPage /></RequireAuth>} />
             <Route path="/booking/confirmation/:id" element={<RequireAuth><ConfirmationPage /></RequireAuth>} />
             <Route path="/account/reservations" element={<RequireAuth><MyReservationsPage /></RequireAuth>} />
             <Route path="/account/reservations/:id" element={<RequireAuth><ReservationDetailsPage /></RequireAuth>} />

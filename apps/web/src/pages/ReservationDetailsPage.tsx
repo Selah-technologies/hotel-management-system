@@ -2,12 +2,13 @@ import { useCallback, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
 import { cancelReservation, getMyReservation } from "../api/reservations";
 import { Alert } from "../components/Alert";
-import { Button } from "../components/Button";
+import { Button, ButtonLink } from "../components/Button";
 import { PolicyNotice } from "../components/PolicyNotice";
 import { ReservationSummary } from "../components/ReservationSummary";
 import { ErrorBlock, LoadingBlock } from "../components/States";
 import { useLoad } from "../hooks/useLoad";
 import { describeError } from "../lib/errors";
+import { ONLINE_PAYMENT_ENABLED } from "../config";
 
 export function ReservationDetailsPage() {
   const { id = "" } = useParams();
@@ -55,6 +56,9 @@ function Details({ id }: { id: string }) {
         {message ? <Alert tone={message.tone}>{message.text}</Alert> : null}
         <ReservationSummary r={data} />
         <PolicyNotice />
+        {ONLINE_PAYMENT_ENABLED && data.status === "CONFIRMED" && data.paymentStatus !== "PAID" ? (
+          <ButtonLink to={`/booking/${data.id}/pay`} variant="accent">Pay now</ButtonLink>
+        ) : null}
         {mayTry ? (
           confirming ? (
             <div className="flex flex-wrap items-center gap-3 rounded-lg bg-danger-soft p-4">
